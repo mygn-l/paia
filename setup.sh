@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Sets up the user's agent.
+#
+#   1. Install git and gh, log in to GitHub, clone this repo (see README.md).
+#   2. Fill in profile.env and company.env.
+#   3. bash setup.sh            sets everything up, left OFF
+#   4. bash start.sh            turns it on
+#
+# It asks you to log in to GitHub and to Claude if you aren't already.
+# Safe to run more than once. Needs password-free sudo (Google Cloud VMs have it).
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")" && pwd)"
+CODE="$REPO/files/agent"
+STATE="$HOME/.agent-state"
+CLAUDE_VERSION="2.1.332"
+BUN_VERSION="1.4.4"
+PYMONGO_VERSION="4.20.2"  # the MongoDB driver, for the internship lists
+say() { printf '\n== %s\n' "$*"; }
+
+say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, and the basics of a developer machine: editors, search, build tools)"
+sudo apt-get update -q
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils \
+  vim nano less jq ripgrep build-essential htop tree
+
+say "Google Chrome"
+if ! command -v google-chrome-stable >/dev/null; then
+  curl -fsSL -o /tmp/google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q /tmp/google-chrome.deb
+  rm -f /tmp/google-chrome.deb
+fi
+
+say "Let the sandbox work (Ubuntu's restriction on it off, also after reboots)"
+sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+echo "kernel.apparmor_restrict_unprivileged_userns=0" | sudo tee /etc/sysctl.d/60-claude-sandbox.conf >/dev/null
+if [ -f /etc/apparmor.d/bwrap-userns-restrict ]; then
+  sudo ln -sf /etc/apparmor.d/bwrap-userns-restrict /etc/apparmor.d/disable/bwrap-userns-restrict
+  sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict 2>/dev/null || true
+fi
+bwrap --ro-bind / / --dev /dev --proc /proc --unshare-user --unshare-pid true
+
+say "Claude Code $CLAUDE_VERSION and Bun $BUN_VERSION"
+if [ "$(claude --version 2>/dev/null | cut -d' ' -f1)" != "$CLAUDE_VERSION" ]; then
+  curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
+fi
+if [ "$("$HOME/.bun/bin/bun" --version 2>/dev/null)" != "$BUN_VERSION" ]; then
+  curl -fsSL https://bun.sh/install | bash -s "bun-v$BUN_VERSION"
+fi
+export PATH="$HOME/.local/bin:$PATH"
+
+say "Logins (GitHub and Claude), only if you aren't logged in yet"
+gh auth status >/dev/null 2>&1 || gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git
+claude auth status >/dev/null 2>&1 || claude auth login
+
+say "profile.env and company.env must be filled in"
+chmod 600 "$REPO/profile.env" "$REPO/company.env"
+python3 -I -c "
+import sys; sys.path.insert(0, '$CODE'); import common
+common.profile(); common.company(); print('profile.env and company.env: OK')"
+
+say "Python with the MongoDB driver $PYMONGO_VERSION (the internship lists; its own folder, not the system Python)"
+install -d -m 700 "$STATE"
+[ -x "$STATE/venv/bin/python" ] || python3 -m venv "$STATE/venv"
+"$STATE/venv/bin/pip" install -q "pymongo==$PYMONGO_VERSION"
+
+say "Rules, advisors, and the agents' settings and instructions"
+bash "$REPO/install.sh"
+
+say "Internship lists: the default ones are added to the database (only what isn't there yet; nothing is ever changed)"
+"$STATE/venv/bin/python" -I "$CODE/internships.py" seed
+
+say "Service: the agent system (poller, scheduler, developer queue and secretary queue, as one program)"
+for old in agent-poller agent-main-queue; do  # the earlier two services, replaced by this one
+  sudo systemctl disable --now "$old" 2>/dev/null || true
+  sudo rm -f "/etc/systemd/system/$old.service"
+done
+sudo tee /etc/systemd/system/agent.service >/dev/null <<EOF
+[Unit]
+Description=the user's agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$(whoami)
+WorkingDirectory=$HOME/developer
+Environment=HOME=$HOME
+Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -I $CODE/agent.py
+Restart=always
+RestartSec=60
+# Never more than 75% of the VM's 2 CPUs
+CPUQuota=150%
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+
+echo "Set up, and OFF. Turn it on with: bash start.sh"
