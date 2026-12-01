@@ -1,4 +1,4 @@
-# agent-vm-setup
+# paia
 
 Runs Claude Code as a small agent system on one Linux VM: a developer session and a secretary session that take tasks from Slack, GitHub and email (a poller turns them into queues), plus your own `main` session, reachable with Remote Control. Everything about you goes in `profile.env` and everything about your company in `company.env`; neither is in this repo. The files in `agents/` are the author's own working rules, written for one person: read them and edit them to suit you.
 
@@ -17,7 +17,7 @@ Runs Claude Code as a small agent system on one Linux VM: a developer session an
    ```
    sudo apt-get update && sudo apt-get install -y git gh nano vim
    gh auth login --hostname github.com --git-protocol https --web
-   gh repo clone mygn-l/claude-agent-vm ~/agent-vm-setup
+   gh repo clone mygn-l/paia ~/agent-vm-setup
    ```
 
 3. Copy the two example files and fill them in. `profile.env` is about you: your name, Gmail address and its app password, signature name, resume link, website, Slack app name and MongoDB address (the internship lists; setup adds the default lists to it). `company.env` is about the company: its Slack workspace's two tokens (see "Slack app" below) and the sites the agents may reach. The rules and the code read them, and the agents can't. The format is under "profile.env and company.env" below.
