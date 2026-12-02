@@ -128,4 +128,5 @@
 ### Showing __NAME__ the site
 
 - To let __NAME__ see a site running on this VM, even on his phone, run `bash ~/agent-vm-setup/files/agent/tunnel.sh <port>` on its own, as a separate command. It sends him the link on Slack.
+- A site you start in your sandbox can't be seen from outside it: start it and share it in one background command, `<start the site> & python3 -I ~/agent-vm-setup/files/agent/share_site.py <port>`.
 - Stop it with `bash ~/agent-vm-setup/files/agent/tunnel.sh stop <port>` once he's done with it.

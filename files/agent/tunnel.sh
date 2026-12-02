@@ -26,13 +26,21 @@ link() { grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" 2>/dev/null | 
 connected() { grep -q 'Registered tunnel connection' "$log" 2>/dev/null; }  # before this, the link doesn't work yet
 send() { python3 -I "$HERE/notify_me.py" "Link to the site on port $port: $1 (up until it's stopped or the VM restarts)"; }
 
+bring_pidfile="$DIR/$port.bring.pid"
 if [ "$action" = stop ]; then
   running && kill "$(cat "$pidfile")"
-  rm -f "$pidfile"
+  [ -f "$bring_pidfile" ] && kill "$(cat "$bring_pidfile")" 2>/dev/null
+  rm -f "$pidfile" "$bring_pidfile"
   echo "Stopped the link to port $port."
   exit 0
 fi
 
+# A site the developer shared from its sandbox (share_site.py) isn't on this machine's localhost: bring it here.
+if ! curl -s -o /dev/null --max-time 10 "http://localhost:$port/" && [ -S "$HOME/.agent-state/sites/$port.sock" ]; then
+  setsid nohup python3 -I "$HERE/share_site.py" bring "$port" >"$DIR/$port.bring.log" 2>&1 &
+  echo $! >"$bring_pidfile"
+  sleep 1
+fi
 curl -s -o /dev/null --max-time 10 "http://localhost:$port/" || { echo "Nothing answers on port $port; start the site first." >&2; exit 1; }
 if running && [ -n "$(link)" ]; then
   send "$(link)"
