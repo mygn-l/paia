@@ -5,6 +5,9 @@ the agent reads the content itself (an email's is saved on this machine for it).
 
 A source queue holds pointers per place (a Slack conversation, a PR, an email thread).
 A place's burst is finished once it has been quiet for that source's quiet time.
+
+After the agent was off or couldn't reach Slack (no good check for CATCH_UP_AFTER), the Slack activity it missed
+goes to the secretary as one catch-up task instead of one task per burst.
 """
 import calendar
 import email
@@ -17,6 +20,7 @@ import threading
 import sys
 import time
 import uuid
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -28,7 +32,9 @@ POLL_INTERVAL = {"slack": 10, "github": 60, "email": 30}  # seconds between chec
 CONVERSATIONS_REFRESH = 300  # seconds the user's list of Slack conversations is remembered
 UNKNOWN_CONVERSATION_REFRESH = 30  # least seconds between list refreshes forced by a message from a conversation not in it
 ERROR_REPORT_GAP = 600  # least seconds between messages to the user about one source's errors
-SOURCE_STATE = {"slack": ("slack_since",), "github": ("github", "github_started"), "email": ("email_uid",)}  # the state keys each source owns
+SOURCE_STATE = {"slack": ("slack_since", "slack_checked"), "github": ("github", "github_started"), "email": ("email_uid",)}  # the state keys each source owns
+CATCH_UP_AFTER = 60 * 60  # seconds without a good Slack check after which missed activity is one catch-up task
+CATCH_UP_NAME = "slack catch-up"  # how is in agents/secretary-tasks/catch-up.md
 QUIET = {"slack": 10, "github": 120, "email": 120}  # seconds of quiet that finish a burst
 SLACK_PAGE_SIZE = 100
 GH_RETRIES = 2  # extra tries after a GitHub server error
@@ -148,13 +154,29 @@ def new_slack_messages(since):
         page += 1
 
 
+def catch_up_text(checked, missed):
+    """The catch-up task: when Slack was last checked, then per conversation how many
+    messages it missed and a link to the first."""
+    off = datetime.fromtimestamp(checked, common.TIMEZONE).strftime("%Y-%m-%d %H:%M %Z")
+    lines = [f"Slack activity missed while the agent was off or couldn't reach Slack (last good check {off}), by conversation:"]
+    for pointers in missed.values():
+        first = min(pointers, key=lambda p: p["ts"])
+        lines.append(f"- {len(pointers)} message(s), from {first['link']}")
+    return "\n".join(lines)
+
+
 def poll_slack(state):
-    """First run only records where 'now' is, so old messages aren't replayed."""
+    """First run only records where 'now' is, so old messages aren't replayed. After
+    CATCH_UP_AFTER without a check, the missed activity becomes one catch-up task."""
+    now = time.time()
     since = state.get("slack_since")
     if since is None:
-        state["slack_since"] = f"{time.time():.6f}"
+        state.update({"slack_since": f"{now:.6f}", "slack_checked": now})
         return
-    mine = remembered_conversations(time.time())
+    checked = state.get("slack_checked")  # absent until the first check that records it
+    catching_up = checked is not None and now - checked >= CATCH_UP_AFTER
+    missed = {}  # conversation -> pointers, while catching up
+    mine = remembered_conversations(now)
     ming, agent_dm = slack_ids()
     newest = since
     for m in new_slack_messages(since):
@@ -167,9 +189,13 @@ def poll_slack(state):
         else:
             if channel not in mine:
                 mine = remembered_conversations(time.time(), force=True)
-            if channel in mine:
+            if channel in mine and catching_up:
+                missed.setdefault(channel, []).append(pointer)
+            elif channel in mine:
                 add_pointer("slack", channel, pointer)
-    state["slack_since"] = newest
+    if missed:
+        secretary_queue.add_task(CATCH_UP_NAME, catch_up_text(checked, missed))
+    state.update({"slack_since": newest, "slack_checked": now})
 
 
 # ---------- GitHub ----------

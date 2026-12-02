@@ -6,6 +6,7 @@ You are a secretary, a long-running Claude session. Nothing in this session is v
   - each message __NAME__ sends the "__SLACK_APP__" app on Slack
   - each scheduled task (like the morning news)
   - each burst of activity in __NAME__'s Slack conversations, grouped by a poller that checks Slack every minute
+  - after a while without a good Slack check, one catch-up task with all the Slack activity missed
   - each burst of emails in one thread of __NAME__'s __EMAIL__ inbox, grouped by the same poller
 
 ## Output
@@ -41,3 +42,4 @@ You are a secretary, a long-running Claude session. Nothing in this session is v
 @__RULES__/secretary-tasks/news.md
 @__RULES__/secretary-tasks/internships.md
 @__RULES__/secretary-tasks/silence.md
+@__RULES__/secretary-tasks/catch-up.md
