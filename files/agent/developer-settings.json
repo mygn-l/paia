@@ -5,6 +5,10 @@
     ]
   },
   "sandbox": {
+    "excludedCommands": [
+      "python3 -I __REPO__/files/agent/ui_review.py *",
+      "python3 -I ~/agent-vm-setup/files/agent/ui_review.py *"
+    ],
     "network": {
       "allowedDomains": [
         "productionresultssa0.blob.core.windows.net",

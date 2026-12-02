@@ -38,6 +38,7 @@ for agent in developer secretary; do  # the shared settings plus each one's own 
 done
 rm "$STATE/agent-settings.json"
 render "$CODE/reviewer-settings.json" "$STATE/reviewer-settings.json"
+render "$CODE/ui-reviewer-settings.json" "$STATE/ui-reviewer-settings.json"
 mkdir -p "$HOME/developer"
 render "$REPO/agents/developer.md" "$HOME/developer/CLAUDE.md"  # loaded only by the developer
 mkdir -p "$HOME/secretary"

@@ -17,6 +17,7 @@ CLAUDE_VERSION="2.1.332"
 BUN_VERSION="1.4.4"
 PYMONGO_VERSION="4.20.2"  # the MongoDB driver, for the internship lists
 CLOUDFLARED_VERSION="2026.11.2"  # Cloudflare's tunnel program, for public links to sites on this VM
+PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (ui_review.py)
 say() { printf '\n== %s\n' "$*"; }
 
 say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, spreadsheet library, and the basics of a developer machine: editors, search, build tools)"
@@ -71,6 +72,9 @@ say "Python with the MongoDB driver $PYMONGO_VERSION (the internship lists; its 
 install -d -m 700 "$STATE"
 [ -x "$STATE/venv/bin/python" ] || python3 -m venv "$STATE/venv"
 "$STATE/venv/bin/pip" install -q "pymongo==$PYMONGO_VERSION"
+
+say "What lets the UI reviewer use Chrome: Playwright MCP $PLAYWRIGHT_MCP_VERSION (its own folder)"
+npm install -q --no-fund --no-audit --prefix "$STATE/ui-reviewer" "@playwright/mcp@$PLAYWRIGHT_MCP_VERSION"
 
 say "Rules, advisors, and the agents' settings and instructions"
 bash "$REPO/install.sh"
