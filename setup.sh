@@ -19,9 +19,9 @@ PYMONGO_VERSION="4.20.2"  # the MongoDB driver, for the internship lists
 CLOUDFLARED_VERSION="2026.11.2"  # Cloudflare's tunnel program, for public links to sites on this VM
 say() { printf '\n== %s\n' "$*"; }
 
-say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, and the basics of a developer machine: editors, search, build tools)"
+say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, spreadsheet library, and the basics of a developer machine: editors, search, build tools)"
 sudo apt-get update -q
-sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils \
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils python3-openpyxl \
   vim nano less jq ripgrep build-essential htop tree
 
 say "Google Chrome"
