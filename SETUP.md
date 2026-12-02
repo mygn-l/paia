@@ -4,8 +4,7 @@
 
 1. **GitHub**: check `gh auth status`. If it isn't logged in, ask the user to run `! gh auth login --hostname github.com --git-protocol https --web` (it needs them in a browser).
 2. **profile.env and company.env**: if either is missing, copy it from its `.example` and `chmod 600` it.
-   - Generate `CODE_SERVER_PASSWORD` and `FILE_BROWSER_PASSWORD` yourself (long and random, such as `python3 -c 'import secrets; print(secrets.token_urlsafe(18))'`), and write them into profile.env without showing them.
-   - Every other value is the user's own. Never ask for a secret (the Gmail app password, the MongoDB address, the Slack tokens) in the chat: tell them which keys to fill and how to get each (the example files' comments, and "The Slack app" below), and ask them to edit the file themselves with `! nano ~/agent-vm-setup/profile.env` (or company.env), then tell you when it's done.
+   - Every value is the user's own. Never ask for a secret (the Gmail app password, the MongoDB address, the Slack tokens) in the chat: tell them which keys to fill and how to get each (the example files' comments, and "The Slack app" below), and ask them to edit the file themselves with `! nano ~/agent-vm-setup/profile.env` (or company.env), then tell you when it's done.
    - Never print or read the values back. To check the files, run `python3 -I -c "import sys; sys.path.insert(0, 'files/agent'); import common; common.profile(); common.company(); print('OK')"`; it names any missing key without showing any value.
 3. **setup.sh**: run `bash setup.sh` (it takes several minutes; run it in the background and check on it). It asks for nothing once GitHub and Claude are logged in. If a step fails, find the cause, fix it, and run it again; it's safe to run more than once.
 4. **Turning it on**: setup leaves everything off. Ask the user whether to turn it on now; if yes, run `bash start.sh`.
