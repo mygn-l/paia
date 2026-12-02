@@ -15,9 +15,9 @@ Never commit profile.env or company.env (they're in .gitignore), and never send 
 
 ## The Slack app
 
-Only for a new company or workspace; skip it if the Slack app already exists. Do it before step 2 on a new workspace, because setup needs the tokens; give the user the manifest and walk them through it.
+Only for a new company or workspace; skip it if the user's Slack app already exists. On a new workspace, do it before step 2, because setup needs its tokens. Walk the user through it:
 
-1. Go to https://api.slack.com/apps, click "Create New App", choose "From a manifest", pick the workspace, and paste this:
+1. At https://api.slack.com/apps, they click "Create New App", choose "From a manifest", pick the workspace, and paste this manifest (give it to them):
    ```
    display_information:
      name: claude2
@@ -52,11 +52,8 @@ Only for a new company or workspace; skip it if the Slack app already exists. Do
      socket_mode_enabled: false
      token_rotation_enabled: false
    ```
-2. Click "Install to Workspace" (a workspace admin may have to approve it).
-3. Under "OAuth & Permissions", copy the "User OAuth Token" (starts with `xoxp-`) and the "Bot User OAuth Token" (starts with `xoxb-`).
-4. Put them in `company.env`: the `xoxp-` token as `SLACK_USER_TOKEN` and the `xoxb-` token as `SLACK_BOT_TOKEN`.
-5. In claude.ai, open Settings, then Connectors, and connect Slack to the new workspace. The agents read channels through it.
+2. They click "Install to Workspace" (a workspace admin may have to approve it).
+3. Under "OAuth & Permissions", they copy the "User OAuth Token" (`xoxp-...`) into `company.env` as `SLACK_USER_TOKEN`, and the "Bot User OAuth Token" (`xoxb-...`) as `SLACK_BOT_TOKEN`, typing them into the file themselves.
+4. In claude.ai, under Settings, Connectors, they connect Slack to the new workspace: the agents read channels through it.
 
-The manifest turns on the Messages tab and lets you message the app (under "App Home", the box "Allow users to send Slash commands and messages from the messages tab"); if you create the app by hand instead, check that box, or you can't send it instructions.
-
-The rules refer to the app by the `SLACK_APP` name in `profile.env` (`claude2`); if you name the app differently, change it there. No public address is needed: the poller checks Slack by itself.
+The manifest turns on the app's Messages tab, so the user can message the app; if they create the app by hand instead, they must check "Allow users to send Slash commands and messages from the messages tab" under "App Home". The rules call the app by the `SLACK_APP` name in `profile.env` (`claude2`); if they name it differently, `SLACK_APP` must match. No public address is needed: the poller checks Slack by itself.
