@@ -15,7 +15,7 @@ Claude Code as your agent system and personal computer on one Linux VM.
 
 2. On the VM, run (it asks you to log in to GitHub and Claude, then Claude sets up the rest with you):
    ```
-   sudo apt install -y git
+   sudo apt update && sudo apt install -y git
    git clone https://github.com/mygn-l/paia ~/agent-vm-setup
    bash ~/agent-vm-setup/bootstrap.sh
    ```
