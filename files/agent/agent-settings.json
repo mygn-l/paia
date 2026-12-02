@@ -100,6 +100,8 @@
       "Read(~/.claude/.credentials.json)",
       "Read(~/.config/gcloud)",
       "Read(~/.config/gcloud/**)",
+      "Read(~/.config/code-server/**)",
+      "Read(~/.config/code-server)",
       "Edit(/__REPO__/**)",
       "AskUserQuestion",
       "EnterPlanMode",
@@ -160,6 +162,10 @@
         },
         {
           "path": "~/.config/gcloud",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/code-server",
           "mode": "deny"
         }
       ]

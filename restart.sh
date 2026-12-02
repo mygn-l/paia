@@ -19,6 +19,7 @@ fi
 
 bash "$REPO/install.sh"
 sudo systemctl stop agent 2>/dev/null || true
+sudo systemctl stop "code-server@$(whoami)" 2>/dev/null || true  # started again, fresh, by start.sh
 tmux -L agent kill-server 2>/dev/null || true
 rm -f "$STATE/developer.json" "$STATE/secretary.json"  # fresh sessions
 tmux kill-session -t main 2>/dev/null || true  # The user's session: reopened fresh by start.sh

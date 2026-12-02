@@ -17,6 +17,7 @@ CLAUDE_VERSION="2.1.332"
 BUN_VERSION="1.4.4"
 PYMONGO_VERSION="4.20.2"  # the MongoDB driver, for the internship lists
 CLOUDFLARED_VERSION="2026.11.2"  # Cloudflare's tunnel program, for public links to sites on this VM
+CODE_SERVER_VERSION="4.145.2"  # the user's code editor in the browser
 PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (ui_review.py)
 say() { printf '\n== %s\n' "$*"; }
 
@@ -67,6 +68,18 @@ chmod 600 "$REPO/profile.env" "$REPO/company.env"
 python3 -I -c "
 import sys; sys.path.insert(0, '$CODE'); import common
 common.profile(); common.company(); print('profile.env and company.env: OK')"
+
+say "Your code editor: code-server $CODE_SERVER_VERSION, on this VM's localhost only; open it with files/agent/tunnel.sh editor"
+if [ "$(code-server --version 2>/dev/null | head -1 | cut -d' ' -f1)" != "$CODE_SERVER_VERSION" ]; then
+  curl -fsSL -o /tmp/code-server.deb "https://github.com/coder/code-server/releases/download/v$CODE_SERVER_VERSION/code-server_${CODE_SERVER_VERSION}_amd64.deb"
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q /tmp/code-server.deb
+  rm -f /tmp/code-server.deb
+fi
+EDITOR_PORT="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.EDITOR_PORT)")"
+mkdir -p "$HOME/.config/code-server"
+EDITOR_PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.profile()['CODE_SERVER_PASSWORD'])")"
+install -m 600 /dev/null "$HOME/.config/code-server/config.yaml"
+printf 'bind-addr: 127.0.0.1:%s\nauth: password\npassword: %s\ncert: false\n' "$EDITOR_PORT" "$EDITOR_PASSWORD" > "$HOME/.config/code-server/config.yaml"
 
 say "Python with the MongoDB driver $PYMONGO_VERSION (the internship lists; its own folder, not the system Python)"
 install -d -m 700 "$STATE"

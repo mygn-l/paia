@@ -65,7 +65,9 @@
       "Read(/__REPO__/company.env)",
       "Read(~/.claude/.credentials.json)",
       "Read(~/.config/gcloud)",
-      "Read(~/.config/gcloud/**)"
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.config/code-server/**)",
+      "Read(~/.config/code-server)"
     ]
   },
   "sandbox": {
@@ -94,6 +96,10 @@
         },
         {
           "path": "~/.config/gcloud",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/code-server",
           "mode": "deny"
         },
         {
