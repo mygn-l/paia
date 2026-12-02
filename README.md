@@ -20,7 +20,7 @@ Runs Claude Code as a small agent system on one Linux VM: a developer session an
    gh repo clone mygn-l/paia ~/agent-vm-setup
    ```
 
-3. Copy the two example files and fill them in. `profile.env` is about you: your name, Gmail address and its app password, signature name, resume link, website, Slack app name, MongoDB address (the internship lists; setup adds the default lists to it) and code editor password. `company.env` is about the company: its Slack workspace's two tokens (see "Slack app" below) and the sites the agents may reach. The rules and the code read them, and the agents can't. The format is under "profile.env and company.env" below.
+3. Copy the two example files and fill them in. `profile.env` is about you: your name, Gmail address and its app password, signature name, resume link, website, Slack app name, MongoDB address (the internship lists; setup adds the default lists to it) and the passwords of your code editor and file manager. `company.env` is about the company: its Slack workspace's two tokens (see "Slack app" below) and the sites the agents may reach. The rules and the code read them, and the agents can't. The format is under "profile.env and company.env" below.
 
    ```
    cp ~/agent-vm-setup/profile.env.example ~/agent-vm-setup/profile.env
@@ -50,6 +50,8 @@ An agent runs `bash ~/agent-vm-setup/files/agent/tunnel.sh <port>` to give you a
 
 Your code editor, code-server (VS Code in the browser), runs on the VM's localhost only. Ask for its link (`tunnel.sh editor`); it asks for the `CODE_SERVER_PASSWORD` in `profile.env`, once per browser.
 
+Your file manager, File Browser (upload, download, preview and share files in the browser, handy on a phone), runs the same way: ask for its link (`tunnel.sh files`), and log in with your `NAME` and the `FILE_BROWSER_PASSWORD` in `profile.env`.
+
 ## profile.env and company.env
 
 Both files are one `KEY=value` per line, with no quotes and no `export`. A line starting with `#` is a comment. Every key below must be there, except the optional `ALLOWED_DOMAIN` and `DEVELOPER_DOMAIN` lines, and extra keys are ignored.
@@ -65,6 +67,7 @@ WEBSITE=alexdoe.example
 SLACK_APP=claude2
 INTERNSHIPS_MONGODB_URI=mongodb+srv://user:password@cluster.example.mongodb.net
 CODE_SERVER_PASSWORD=a-long-random-password
+FILE_BROWSER_PASSWORD=another-long-random-password
 ```
 - `NAME` is what the rules call you.
 - `FULL_NAME` signs the email replies.
@@ -72,7 +75,7 @@ CODE_SERVER_PASSWORD=a-long-random-password
 - `RESUME_URL` and `WEBSITE` are for the secretary, which may also visit the website.
 - `SLACK_APP` is the name of the Slack app (see "Slack app" below).
 - `INTERNSHIPS_MONGODB_URI` is the connection string of your MongoDB Atlas cluster, for the internship lists.
-- `CODE_SERVER_PASSWORD` is the password of your code editor (see "Showing a site on your phone").
+- `CODE_SERVER_PASSWORD` is the password of your code editor, and `FILE_BROWSER_PASSWORD` that of your file manager, whose user name is your `NAME` (see "Showing a site on your phone").
 
 `company.env`, about the company:
 ```

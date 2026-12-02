@@ -18,6 +18,7 @@ BUN_VERSION="1.4.4"
 PYMONGO_VERSION="4.20.2"  # the MongoDB driver, for the internship lists
 CLOUDFLARED_VERSION="2026.11.2"  # Cloudflare's tunnel program, for public links to sites on this VM
 CODE_SERVER_VERSION="4.145.2"  # the user's code editor in the browser
+FILE_BROWSER_VERSION="2.63.23"  # the user's file manager in the browser
 PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (ui_review.py)
 say() { printf '\n== %s\n' "$*"; }
 
@@ -80,6 +81,38 @@ mkdir -p "$HOME/.config/code-server"
 EDITOR_PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.profile()['CODE_SERVER_PASSWORD'])")"
 install -m 600 /dev/null "$HOME/.config/code-server/config.yaml"
 printf 'bind-addr: 127.0.0.1:%s\nauth: password\npassword: %s\ncert: false\n' "$EDITOR_PORT" "$EDITOR_PASSWORD" > "$HOME/.config/code-server/config.yaml"
+
+say "Your file manager: File Browser $FILE_BROWSER_VERSION, on this VM's localhost only; open it with files/agent/tunnel.sh files"
+if [ "$(filebrowser version 2>/dev/null | cut -d' ' -f3 | cut -d/ -f1)" != "v$FILE_BROWSER_VERSION" ]; then
+  curl -fsSL -o /tmp/filebrowser.tar.gz "https://github.com/filebrowser/filebrowser/releases/download/v$FILE_BROWSER_VERSION/linux-amd64-filebrowser.tar.gz"
+  tar xzf /tmp/filebrowser.tar.gz -C /tmp filebrowser
+  sudo install -m 755 /tmp/filebrowser /usr/local/bin/filebrowser
+  rm -f /tmp/filebrowser.tar.gz /tmp/filebrowser
+fi
+value() { python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print($1)"; }
+FILES_DB="$HOME/.config/filebrowser/filebrowser.db"  # its settings and the user's login
+FILES_USER="$(value "common.profile()['NAME']")"
+FILES_PASSWORD="$(value "common.profile()['FILE_BROWSER_PASSWORD']")"
+sudo systemctl stop filebrowser 2>/dev/null || true  # its database can't change while it runs
+install -d -m 700 "$HOME/.config/filebrowser"
+[ -f "$FILES_DB" ] || filebrowser config init -d "$FILES_DB" >/dev/null
+filebrowser config set -d "$FILES_DB" --address 127.0.0.1 --port "$(value common.FILES_PORT)" --root "$HOME" >/dev/null
+filebrowser users update "$FILES_USER" -d "$FILES_DB" --password "$FILES_PASSWORD" >/dev/null 2>&1 \
+  || filebrowser users add "$FILES_USER" "$FILES_PASSWORD" --perm.admin -d "$FILES_DB" >/dev/null
+sudo tee /etc/systemd/system/filebrowser.service >/dev/null <<UNIT
+[Unit]
+Description=the user's file manager
+After=network-online.target
+
+[Service]
+User=$(whoami)
+ExecStart=/usr/local/bin/filebrowser -d $FILES_DB
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
 
 say "Python with the MongoDB driver $PYMONGO_VERSION (the internship lists; its own folder, not the system Python)"
 install -d -m 700 "$STATE"

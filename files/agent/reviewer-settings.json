@@ -67,6 +67,8 @@
       "Read(~/.config/gcloud)",
       "Read(~/.config/gcloud/**)",
       "Read(~/.config/code-server/**)",
+      "Read(~/.config/filebrowser/**)",
+      "Read(~/.config/filebrowser)",
       "Read(~/.config/code-server)"
     ]
   },
@@ -100,6 +102,10 @@
         },
         {
           "path": "~/.config/code-server",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/filebrowser",
           "mode": "deny"
         },
         {

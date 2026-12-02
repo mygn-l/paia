@@ -6,6 +6,7 @@
 #   bash tunnel.sh <port>        start it, or send the link again if it is already up
 #   bash tunnel.sh stop <port>   stop it
 #   bash tunnel.sh editor        the same for the code editor (code-server), which asks for its password
+#   bash tunnel.sh files         the same for the file manager (File Browser), which asks for his name and password
 set -euo pipefail
 
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -15,13 +16,16 @@ TRIES=5           # Cloudflare turns down new free links when they are asked for
 WAIT_SECONDS=60   # how long each try waits for the link
 RETRY_SECONDS=20  # the wait before the next try grows by this much each time
 
-usage() { echo "Usage: bash tunnel.sh <port>|editor | bash tunnel.sh stop <port>|editor" >&2; exit 2; }
+usage() { echo "Usage: bash tunnel.sh <port>|editor|files | bash tunnel.sh stop <port>|editor|files" >&2; exit 2; }
 [ "${1:-}" = stop ] && { action=stop; port="${2:-}"; } || { action=start; port="${1:-}"; }
 common() { python3 -I -c "import sys; sys.path.insert(0, '$HERE'); import common; print(common.$1)"; }
 what="the site on port $port"
 if [ "$port" = editor ]; then
   port="$(common EDITOR_PORT)"
   what="your code editor (its password is CODE_SERVER_PASSWORD in profile.env)"
+elif [ "$port" = files ]; then
+  port="$(common FILES_PORT)"
+  what="your file manager (log in with your NAME and FILE_BROWSER_PASSWORD in profile.env)"
 fi
 [[ "$port" =~ ^[0-9]{1,5}$ ]] || usage
 
