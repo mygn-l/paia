@@ -13,7 +13,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")" && pwd)"
 CODE="$REPO/files/agent"
 STATE="$HOME/.agent-state"
-CLAUDE_VERSION="2.1.332"
+CLAUDE_CHANNEL="stable"  # Claude Code's release channel: about a week old, skipping releases with major problems; it then updates itself on it
 BUN_VERSION="1.4.4"
 PYMONGO_VERSION="4.20.2"  # the MongoDB driver, for the internship lists
 CLOUDFLARED_VERSION="2026.11.2"  # Cloudflare's tunnel program, for public links to sites on this VM
@@ -50,9 +50,9 @@ if [ -f /etc/apparmor.d/bwrap-userns-restrict ]; then
 fi
 bwrap --ro-bind / / --dev /dev --proc /proc --unshare-user --unshare-pid true
 
-say "Claude Code $CLAUDE_VERSION and Bun $BUN_VERSION"
-if [ "$(claude --version 2>/dev/null | cut -d' ' -f1)" != "$CLAUDE_VERSION" ]; then
-  curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_VERSION"
+say "Claude Code (its $CLAUDE_CHANNEL channel) and Bun $BUN_VERSION"
+if ! command -v claude >/dev/null && [ ! -x "$HOME/.local/bin/claude" ]; then
+  curl -fsSL https://claude.ai/install.sh | bash -s "$CLAUDE_CHANNEL"
 fi
 if [ "$("$HOME/.bun/bin/bun" --version 2>/dev/null)" != "$BUN_VERSION" ]; then
   curl -fsSL https://bun.sh/install | bash -s "bun-v$BUN_VERSION"
