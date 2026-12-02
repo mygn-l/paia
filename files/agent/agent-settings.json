@@ -132,7 +132,9 @@
       "python3 -I ~/agent-vm-setup/files/agent/review.py *",
       "python3 -I ~/agent-vm-setup/files/agent/review_fix.py *",
       "python3 -I __REPO__/files/agent/send_reply.py *",
-      "python3 -I ~/agent-vm-setup/files/agent/send_reply.py *"
+      "python3 -I ~/agent-vm-setup/files/agent/send_reply.py *",
+      "bash __REPO__/files/agent/tunnel.sh *",
+      "bash ~/agent-vm-setup/files/agent/tunnel.sh *"
     ],
     "filesystem": {
       "allowWrite": [

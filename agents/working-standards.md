@@ -124,3 +124,8 @@
 
 - Critical actions ask for confirmation.
 - Long lists are paginated, not loaded whole.
+
+### Showing __NAME__ the site
+
+- To let __NAME__ see a site running on this VM, even on his phone, run `bash ~/agent-vm-setup/files/agent/tunnel.sh <port>` on its own, as a separate command. It sends him the link on Slack.
+- Stop it with `bash ~/agent-vm-setup/files/agent/tunnel.sh stop <port>` once he's done with it.

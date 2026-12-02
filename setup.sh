@@ -16,6 +16,7 @@ STATE="$HOME/.agent-state"
 CLAUDE_VERSION="2.1.332"
 BUN_VERSION="1.4.4"
 PYMONGO_VERSION="4.20.2"  # the MongoDB driver, for the internship lists
+CLOUDFLARED_VERSION="2026.11.2"  # Cloudflare's tunnel program, for public links to sites on this VM
 say() { printf '\n== %s\n' "$*"; }
 
 say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, and the basics of a developer machine: editors, search, build tools)"
@@ -28,6 +29,13 @@ if ! command -v google-chrome-stable >/dev/null; then
   curl -fsSL -o /tmp/google-chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
   sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q /tmp/google-chrome.deb
   rm -f /tmp/google-chrome.deb
+fi
+
+say "Cloudflare's tunnel program $CLOUDFLARED_VERSION (public links to sites on this VM, sent on Slack by files/agent/tunnel.sh)"
+if [ "$(cloudflared --version 2>/dev/null | cut -d' ' -f3)" != "$CLOUDFLARED_VERSION" ]; then
+  curl -fsSL -o /tmp/cloudflared "https://github.com/cloudflare/cloudflared/releases/download/$CLOUDFLARED_VERSION/cloudflared-linux-amd64"
+  sudo install -m 755 /tmp/cloudflared /usr/local/bin/cloudflared
+  rm -f /tmp/cloudflared
 fi
 
 say "Let the sandbox work (Ubuntu's restriction on it off, also after reboots)"

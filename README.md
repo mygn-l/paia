@@ -44,6 +44,10 @@ Runs Claude Code as a small agent system on one Linux VM: a developer session an
    bash ~/agent-vm-setup/restart.sh
    ```
 
+## Showing a site on your phone
+
+An agent runs `bash ~/agent-vm-setup/files/agent/tunnel.sh <port>` to give you a public link to a site running on the VM, sent to you on Slack. It's a free Cloudflare link: random, new each time it starts, and up until it's stopped (`tunnel.sh stop <port>`) or the VM restarts.
+
 ## profile.env and company.env
 
 Both files are one `KEY=value` per line, with no quotes and no `export`. A line starting with `#` is a comment. Every key below must be there, except the optional `ALLOWED_DOMAIN` and `DEVELOPER_DOMAIN` lines, and extra keys are ignored.
