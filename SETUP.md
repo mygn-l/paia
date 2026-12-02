@@ -1,11 +1,11 @@
 # Setting up this machine
 
-`bootstrap.sh` has already installed Claude Code and logged the user in to GitHub and Claude. Set up the rest of this machine from start to finish, in this order. The values and the Slack app are explained under "Reference" below.
+`bootstrap.sh` has already installed Claude Code and logged the user in to GitHub and Claude. Set up the rest of this machine from start to finish, in this order. Each value is explained in `profile.env.example` and `company.env.example`.
 
 1. **GitHub**: check `gh auth status`. If it isn't logged in, ask the user to run `! gh auth login --hostname github.com --git-protocol https --web` (it needs them in a browser).
 2. **profile.env and company.env**: if either is missing, copy it from its `.example` and `chmod 600` it.
    - Generate `CODE_SERVER_PASSWORD` and `FILE_BROWSER_PASSWORD` yourself (long and random, such as `python3 -c 'import secrets; print(secrets.token_urlsafe(18))'`), and write them into profile.env without showing them.
-   - Every other value is the user's own. Never ask for a secret (the Gmail app password, the MongoDB address, the Slack tokens) in the chat: tell them which keys to fill and how to get each (see "Reference" below), and ask them to edit the file themselves with `! nano ~/agent-vm-setup/profile.env` (or company.env), then tell you when it's done.
+   - Every other value is the user's own. Never ask for a secret (the Gmail app password, the MongoDB address, the Slack tokens) in the chat: tell them which keys to fill and how to get each (the example files' comments, and "The Slack app" below), and ask them to edit the file themselves with `! nano ~/agent-vm-setup/profile.env` (or company.env), then tell you when it's done.
    - Never print or read the values back. To check the files, run `python3 -I -c "import sys; sys.path.insert(0, 'files/agent'); import common; common.profile(); common.company(); print('OK')"`; it names any missing key without showing any value.
 3. **setup.sh**: run `bash setup.sh` (it takes several minutes; run it in the background and check on it). It asks for nothing once GitHub and Claude are logged in. If a step fails, find the cause, fix it, and run it again; it's safe to run more than once.
 4. **Turning it on**: setup leaves everything off. Ask the user whether to turn it on now; if yes, run `bash start.sh`.
@@ -13,43 +13,7 @@
 
 Never commit profile.env or company.env (they're in .gitignore), and never send their values anywhere.
 
-## Reference: profile.env and company.env
-
-Both files are one `KEY=value` per line, with no quotes and no `export`. A line starting with `#` is a comment. Every key below must be there, except the optional `ALLOWED_DOMAIN` and `DEVELOPER_DOMAIN` lines, and extra keys are ignored.
-
-`profile.env`, about you:
-```
-NAME=Alex
-FULL_NAME=Alexandra Doe
-EMAIL=alex.doe@gmail.com
-GMAIL_APP_PASSWORD=abcdefghijklmnop
-RESUME_URL=https://example.com/alex-resume.pdf
-WEBSITE=alexdoe.example
-SLACK_APP=claude2
-INTERNSHIPS_MONGODB_URI=mongodb+srv://user:password@cluster.example.mongodb.net
-CODE_SERVER_PASSWORD=a-long-random-password
-FILE_BROWSER_PASSWORD=another-long-random-password
-```
-- `NAME` is what the rules call you.
-- `FULL_NAME` signs the email replies.
-- `EMAIL` is the Gmail inbox the agents read and send from, and `GMAIL_APP_PASSWORD` is that account's app password (Google Account, Security, 2-Step Verification, App passwords).
-- `RESUME_URL` and `WEBSITE` are for the secretary, which may also visit the website.
-- `SLACK_APP` is the name of the Slack app (see "Reference: the Slack app").
-- `INTERNSHIPS_MONGODB_URI` is the connection string of your MongoDB Atlas cluster, for the internship lists.
-- `CODE_SERVER_PASSWORD` is the password of your code editor, and `FILE_BROWSER_PASSWORD` that of your file manager, whose user name is your `NAME` (see step 5).
-
-`company.env`, about the company:
-```
-SLACK_USER_TOKEN=xoxp-...
-SLACK_BOT_TOKEN=xoxb-...
-ALLOWED_DOMAIN=api.example.com
-ALLOWED_DOMAIN=db.example.com
-DEVELOPER_DOMAIN=api.vendor.example
-```
-- Both tokens come from the company's Slack app (see "Reference: the Slack app").
-- `ALLOWED_DOMAIN` is a website of the company that every agent's sandbox may reach, and `DEVELOPER_DOMAIN` is one only the developer may reach. Write one site per line, as many lines as you need. Neither is required.
-
-## Reference: the Slack app
+## The Slack app
 
 Only for a new company or workspace; skip it if the Slack app already exists. Do it before step 2 on a new workspace, because setup needs the tokens; give the user the manifest and walk them through it.
 
