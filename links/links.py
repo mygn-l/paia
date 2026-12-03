@@ -1,17 +1,18 @@
 """What the open_link and close_link tools share: checking a target, and running tunnel.sh. Also the ports of
-the user's code editor, file manager, LibreOffice and internship lists, which tunnel.sh and setup.sh read."""
+the user's code editor, file manager, LibreOffice, Obsidian and internship lists, which tunnel.sh and setup.sh read."""
 import re
 import subprocess
 from pathlib import Path
 
 TUNNEL = Path(__file__).resolve().parent / "tunnel.sh"
-NAMED = ("editor", "files", "office", "internships")
+NAMED = ("editor", "files", "office", "obsidian", "internships")
 EDITOR_PORT = 8443  # code-server, the user's code editor, on this machine's localhost only (setup.sh)
 FILES_PORT = 8444  # File Browser, the user's file manager, on this machine's localhost only (setup.sh)
 LIBREOFFICE_PORT = 8445  # LibreOffice in the browser, its container's port on this machine's localhost only (setup.sh)
+OBSIDIAN_PORT = 8446  # Obsidian in the browser, its container's port on this machine's localhost only (setup.sh)
 INTERNSHIPS_PORT = 4321  # the user's internship lists: the internship site (internships/), on this machine's localhost only
 TIMEOUT = 20 * 60  # seconds; Cloudflare can take several tries to give a link
-TARGET = {"type": "string", "description": "a port number, or editor, files, office or internships"}
+TARGET = {"type": "string", "description": "a port number, or editor, files, office, obsidian or internships"}
 
 
 def target(args):

@@ -16,6 +16,12 @@
 - __NAME__ uses the same LibreOffice in the browser, on this VM's localhost only. To give him its link, use the `open_link` tool with office. It emails him the link, his name and its password at his work email.
 - Stop it with the `close_link` tool, with office.
 
+## Obsidian
+
+- __NAME__'s notes are his Obsidian vault: the Markdown files in `~/obsidian`. He uses Obsidian in the browser, on this VM's localhost only.
+- To give him its link, use the `open_link` tool with obsidian. It emails him the link, his name and its password at his work email.
+- Stop it with the `close_link` tool, with obsidian.
+
 ## Internship lists
 
 - __NAME__'s internship lists are his internship site, running on this VM's localhost only.

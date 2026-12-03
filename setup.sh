@@ -20,6 +20,7 @@ CODE_SERVER_VERSION="4.145.2"  # the user's code editor in the browser
 FILE_BROWSER_VERSION="2.63.23"  # the user's file manager in the browser
 PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (agents/ui-reviewer/ask.py)
 LIBREOFFICE_VERSION="25.8.7.3-r0-ls13"  # linuxserver's LibreOffice image: for the agents, and for the user in the browser
+OBSIDIAN_VERSION="v1.15.1-ls155"  # linuxserver's Obsidian image: for the user in the browser
 MONGOSH_VERSION="2.14.3"  # the MongoDB shell, which Ubuntu doesn't package
 say() { printf '\n== %s\n' "$*"; }
 
@@ -197,6 +198,17 @@ docker run -d --name libreoffice --restart unless-stopped --shm-size 1g \
   -e PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, env_files; print(env_files.profile()['LIBREOFFICE_PASSWORD'])")" \
   -p "127.0.0.1:$OFFICE_PORT:3000" -v "$HOME:$HOME" -v libreoffice-config:/config \
   "lscr.io/linuxserver/libreoffice:$LIBREOFFICE_VERSION" >/dev/null  # PUID 0 is the user himself in rootless Docker, so files keep his ownership; the home folder has the same path inside
+
+say "Obsidian $OBSIDIAN_VERSION, in Docker: you in the browser, on this VM's localhost only, with your vault in ~/obsidian; open it with links/tunnel.sh obsidian"
+OBSIDIAN_PORT="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, links; print(links.OBSIDIAN_PORT)")"
+mkdir -p "$HOME/obsidian"  # the vault: plain Markdown files the agents can read too
+docker rm -f obsidian >/dev/null 2>&1 || true
+docker run -d --name obsidian --restart unless-stopped --shm-size 1g \
+  -e PUID=0 -e PGID=0 -e TZ=Etc/UTC \
+  -e CUSTOM_USER="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, env_files; print(env_files.profile()['NAME'])")" \
+  -e PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, env_files; print(env_files.profile()['OBSIDIAN_PASSWORD'])")" \
+  -p "127.0.0.1:$OBSIDIAN_PORT:3000" -v "$HOME:$HOME" -v obsidian-config:/config \
+  "lscr.io/linuxserver/obsidian:$OBSIDIAN_VERSION" >/dev/null  # like LibreOffice: files keep his ownership, the home folder has the same path inside
 
 say "Nothing of the agents' reaches every Claude session on this machine, yours included (each agent prepares itself when it starts: agents/prepare.py)"
 USER_CLAUDE_MD="$HOME/.claude/CLAUDE.md"  # loaded by every Claude session on this machine
