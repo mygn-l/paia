@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Restarts the user's agent with fresh sessions, after writing the latest rules, settings and
-# instructions from this repo. Starts it if it isn't running. It always restarts, even mid-work.
+# Restarts everything: stop.sh, then start.sh, so the agents start fresh sessions from this repo as it is now
+# (each prepares its latest settings, instructions and plug-ins as it starts). It always restarts, even mid-work.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
 STATE="$HOME/.agent-state"
-export PATH="$HOME/.local/bin:$PATH"
 
 # Carry on in the background, so restarting from inside the developer's or the secretary's session
 # (which this closes) doesn't cut the restart short.
@@ -16,14 +15,9 @@ if [ -z "${RESTART_DETACHED:-}" ]; then
   exit 0
 fi
 
-bash "$REPO/install.sh"
-sudo systemctl stop agent 2>/dev/null || true
-sudo systemctl stop "code-server@$(whoami)" 2>/dev/null || true  # started again, fresh, by start.sh
-sudo systemctl stop filebrowser 2>/dev/null || true  # the same
-tmux -L agent kill-server 2>/dev/null || true
-rm -f "$STATE/developer.json" "$STATE/secretary.json"  # fresh sessions
+bash "$REPO/stop.sh"
 bash "$REPO/start.sh"
-for _ in $(seq 1 24); do
+for _ in $(seq 1 24); do  # the agents' two sessions open within 2 minutes
   [ "$(tmux -L agent ls 2>/dev/null | wc -l)" = 2 ] && break
   sleep 5
 done

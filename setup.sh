@@ -4,23 +4,23 @@
 #   1. Install git and gh, log in to GitHub, clone this repo (see README.md).
 #   2. Fill in profile.env and company.env.
 #   3. bash setup.sh            sets everything up, left OFF
-#   4. bash start.sh            turns it on
+#   4. bash start.sh            turns it on (bash stop.sh turns it off, bash restart.sh does both)
 #
 # It asks you to log in to GitHub and to Claude if you aren't already.
 # Safe to run more than once. Needs password-free sudo (Google Cloud VMs have it).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
-CODE="$REPO/files/agent"
+GENERAL="$REPO/general"
 STATE="$HOME/.agent-state"
 CLAUDE_CHANNEL="stable"  # Claude Code's release channel: about a week old, skipping releases with major problems; it then updates itself on it
 BUN_VERSION="1.4.4"
-PYMONGO_VERSION="4.20.2"  # the MongoDB driver, for the internship lists
 CLOUDFLARED_VERSION="2026.11.2"  # Cloudflare's tunnel program, for public links to sites on this VM
 CODE_SERVER_VERSION="4.145.2"  # the user's code editor in the browser
 FILE_BROWSER_VERSION="2.63.23"  # the user's file manager in the browser
-PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (ui_review.py)
+PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (agents/ui-reviewer/ask.py)
 LIBREOFFICE_VERSION="25.8.7.3-r0-ls13"  # linuxserver's LibreOffice image: for the agents, and for the user in the browser
+INTERNSHIPS_REPO="mygn-l/internship-targets"  # the user's internship site
 say() { printf '\n== %s\n' "$*"; }
 
 say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, and the basics of a developer machine: editors, search, build tools)"
@@ -35,7 +35,7 @@ if ! command -v google-chrome-stable >/dev/null; then
   rm -f /tmp/google-chrome.deb
 fi
 
-say "Cloudflare's tunnel program $CLOUDFLARED_VERSION (public links to sites on this VM, sent on Slack by files/agent/tunnel.sh)"
+say "Cloudflare's tunnel program $CLOUDFLARED_VERSION (public links to sites on this VM, sent on Slack by links/tunnel.sh)"
 if [ "$(cloudflared --version 2>/dev/null | cut -d' ' -f3)" != "$CLOUDFLARED_VERSION" ]; then
   curl -fsSL -o /tmp/cloudflared "https://github.com/cloudflare/cloudflared/releases/download/$CLOUDFLARED_VERSION/cloudflared-linux-amd64"
   sudo install -m 755 /tmp/cloudflared /usr/local/bin/cloudflared
@@ -68,18 +68,18 @@ claude auth status >/dev/null 2>&1 || claude auth login
 say "profile.env and company.env must be filled in"
 chmod 600 "$REPO/profile.env" "$REPO/company.env"
 python3 -I -c "
-import sys; sys.path.insert(0, '$CODE'); import common
-common.profile(); common.company(); print('profile.env and company.env: OK')"
+import sys; sys.path.insert(0, '$GENERAL'); import paths, env_files
+env_files.profile(); env_files.company(); print('profile.env and company.env: OK')"
 
-say "Your code editor: code-server $CODE_SERVER_VERSION, on this VM's localhost only; open it with files/agent/tunnel.sh editor"
+say "Your code editor: code-server $CODE_SERVER_VERSION, on this VM's localhost only; open it with links/tunnel.sh editor"
 if [ "$(code-server --version 2>/dev/null | head -1 | cut -d' ' -f1)" != "$CODE_SERVER_VERSION" ]; then
   curl -fsSL -o /tmp/code-server.deb "https://github.com/coder/code-server/releases/download/v$CODE_SERVER_VERSION/code-server_${CODE_SERVER_VERSION}_amd64.deb"
   sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q /tmp/code-server.deb
   rm -f /tmp/code-server.deb
 fi
-EDITOR_PORT="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.EDITOR_PORT)")"
+EDITOR_PORT="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, links; print(links.EDITOR_PORT)")"
 mkdir -p "$HOME/.config/code-server"
-EDITOR_PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.profile()['CODE_SERVER_PASSWORD'])")"
+EDITOR_PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, env_files; print(env_files.profile()['CODE_SERVER_PASSWORD'])")"
 install -m 600 /dev/null "$HOME/.config/code-server/config.yaml"
 EDITOR_GRACE=2147483  # seconds a closed tab's window keeps running: the most Node's timers allow (about 24.8 days)
 printf 'bind-addr: 127.0.0.1:%s\nauth: password\npassword: %s\ncert: false\nreconnection-grace-time: %s\n' "$EDITOR_PORT" "$EDITOR_PASSWORD" "$EDITOR_GRACE" > "$HOME/.config/code-server/config.yaml"
@@ -98,21 +98,21 @@ if [ -f "$BROUGHT/extensions.json" ]; then
     done
 fi
 
-say "Your file manager: File Browser $FILE_BROWSER_VERSION, on this VM's localhost only; open it with files/agent/tunnel.sh files"
+say "Your file manager: File Browser $FILE_BROWSER_VERSION, on this VM's localhost only; open it with links/tunnel.sh files"
 if [ "$(filebrowser version 2>/dev/null | cut -d' ' -f3 | cut -d/ -f1)" != "v$FILE_BROWSER_VERSION" ]; then
   curl -fsSL -o /tmp/filebrowser.tar.gz "https://github.com/filebrowser/filebrowser/releases/download/v$FILE_BROWSER_VERSION/linux-amd64-filebrowser.tar.gz"
   tar xzf /tmp/filebrowser.tar.gz -C /tmp filebrowser
   sudo install -m 755 /tmp/filebrowser /usr/local/bin/filebrowser
   rm -f /tmp/filebrowser.tar.gz /tmp/filebrowser
 fi
-value() { python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print($1)"; }
+value() { python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, env_files, links; print($1)"; }
 FILES_DB="$HOME/.config/filebrowser/filebrowser.db"  # its settings and the user's login
-FILES_USER="$(value "common.profile()['NAME']")"
-FILES_PASSWORD="$(value "common.profile()['FILE_BROWSER_PASSWORD']")"
+FILES_USER="$(value "env_files.profile()['NAME']")"
+FILES_PASSWORD="$(value "env_files.profile()['FILE_BROWSER_PASSWORD']")"
 sudo systemctl stop filebrowser 2>/dev/null || true  # its database can't change while it runs
 install -d -m 700 "$HOME/.config/filebrowser"
 [ -f "$FILES_DB" ] || filebrowser config init -d "$FILES_DB" >/dev/null
-filebrowser config set -d "$FILES_DB" --address 127.0.0.1 --port "$(value common.FILES_PORT)" --root "$HOME" >/dev/null
+filebrowser config set -d "$FILES_DB" --address 127.0.0.1 --port "$(value links.FILES_PORT)" --root "$HOME" >/dev/null
 filebrowser users update "$FILES_USER" -d "$FILES_DB" --password "$FILES_PASSWORD" >/dev/null 2>&1 \
   || filebrowser users add "$FILES_USER" "$FILES_PASSWORD" --perm.admin -d "$FILES_DB" >/dev/null
 sudo tee /etc/systemd/system/filebrowser.service >/dev/null <<UNIT
@@ -130,10 +130,33 @@ WantedBy=multi-user.target
 UNIT
 sudo systemctl daemon-reload
 
-say "Python with the MongoDB driver $PYMONGO_VERSION (the internship lists; its own folder, not the system Python)"
+say "Your internship lists: the internship-targets site, on this VM's localhost only; open them with links/tunnel.sh internships"
+SITE="$HOME/internship-targets"  # the site, cloned from GitHub (private: its secrets.env holds the database's connection string)
+sudo systemctl stop internships 2>/dev/null || true  # its files can't be replaced while it runs
+rm -rf "$SITE"  # fresh every time, like the LibreOffice container: its latest code and a new Python of its own
+gh repo clone "$INTERNSHIPS_REPO" "$SITE" -- -q
+chmod 600 "$SITE/secrets.env"
+python3 -m venv "$SITE/.venv"
+"$SITE/.venv/bin/pip" install -q -r "$SITE/requirements.txt"
+sudo tee /etc/systemd/system/internships.service >/dev/null <<UNIT
+[Unit]
+Description=the user's internship lists (the site)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$(whoami)
+WorkingDirectory=$SITE
+ExecStart=$SITE/.venv/bin/python server.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+
 install -d -m 700 "$STATE"
-[ -x "$STATE/venv/bin/python" ] || python3 -m venv "$STATE/venv"
-"$STATE/venv/bin/pip" install -q "pymongo==$PYMONGO_VERSION"
 
 say "What lets the UI reviewer use Chrome: Playwright MCP $PLAYWRIGHT_MCP_VERSION (its own folder)"
 npm install -q --no-fund --no-audit --prefix "$STATE/ui-reviewer" "@playwright/mcp@$PLAYWRIGHT_MCP_VERSION"
@@ -157,24 +180,23 @@ export XDG_RUNTIME_DIR="/run/user/$(id -u)" DBUS_SESSION_BUS_ADDRESS="unix:path=
 for _ in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
 dockerd-rootless-setuptool.sh install >/dev/null  # sets up, enables and starts the service, and makes docker use it
 
-say "LibreOffice $LIBREOFFICE_VERSION, in Docker: the agents use it with docker exec, and you in the browser, on this VM's localhost only; open it with files/agent/tunnel.sh office"
-OFFICE_PORT="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.LIBREOFFICE_PORT)")"
+say "LibreOffice $LIBREOFFICE_VERSION, in Docker: the agents use it with docker exec, and you in the browser, on this VM's localhost only; open it with links/tunnel.sh office"
+OFFICE_PORT="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, links; print(links.LIBREOFFICE_PORT)")"
 docker rm -f libreoffice >/dev/null 2>&1 || true
 docker run -d --name libreoffice --restart unless-stopped --shm-size 1g \
   -e PUID=0 -e PGID=0 -e TZ=Etc/UTC \
-  -e CUSTOM_USER="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.profile()['NAME'])")" \
-  -e PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.profile()['LIBREOFFICE_PASSWORD'])")" \
+  -e CUSTOM_USER="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, env_files; print(env_files.profile()['NAME'])")" \
+  -e PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$GENERAL'); import paths, env_files; print(env_files.profile()['LIBREOFFICE_PASSWORD'])")" \
   -p "127.0.0.1:$OFFICE_PORT:3000" -v "$HOME:$HOME" -v libreoffice-config:/config \
   "lscr.io/linuxserver/libreoffice:$LIBREOFFICE_VERSION" >/dev/null  # PUID 0 is the user himself in rootless Docker, so files keep his ownership; the home folder has the same path inside
 
-say "Rules, advisors, and the agents' settings and instructions"
-bash "$REPO/install.sh"
-
-say "Internship lists: the default ones are added to the database (only what isn't there yet; nothing is ever changed)"
-"$STATE/venv/bin/python" -I "$CODE/internships.py" seed
+say "Nothing of the agents' reaches every Claude session on this machine, yours included (each agent prepares itself when it starts: agents/prepare.py)"
+USER_CLAUDE_MD="$HOME/.claude/CLAUDE.md"  # loaded by every Claude session on this machine
+if [ -f "$USER_CLAUDE_MD" ] && ! grep -qvE "^@$HOME/.claude/(agent-plugins|agent-rules)/" "$USER_CLAUDE_MD"; then rm "$USER_CLAUDE_MD"; fi  # one made only of plug-in imports (older versions wrote it) would give every session the plug-ins
+for advisor in "$REPO"/agents/*-advisor; do rm -f "$HOME/.claude/agents/$(basename "$advisor").md"; done  # older versions put the advisors there, where they would reach every session
 
 say "Service: the agent system (poller, scheduler, developer queue and secretary queue, as one program)"
-for old in agent-poller agent-main-queue; do  # the earlier two services, replaced by this one
+for old in agent-poller agent-main-queue agent-mcp agent-alerts; do  # earlier services: the first two replaced by this one, the last two renamed after their folders
   sudo systemctl disable --now "$old" 2>/dev/null || true
   sudo rm -f "/etc/systemd/system/$old.service"
 done
@@ -189,11 +211,48 @@ User=$(whoami)
 WorkingDirectory=$HOME/developer
 Environment=HOME=$HOME
 Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
-ExecStart=/usr/bin/python3 -I $CODE/agent.py
-Restart=always
-RestartSec=60
+ExecStart=/usr/bin/python3 -I $REPO/main.py
+# its error output (what the code didn't catch, and crash reports) goes to its own file, which the alert service sends
+StandardError=append:$STATE/agent-errors.log
 # Never more than 75% of the VM's 2 CPUs
 CPUQuota=150%
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+say "Service: the MCP server (every agent reaches the outside through it, on this machine's localhost only)"
+sudo tee /etc/systemd/system/mcp-server.service >/dev/null <<EOF
+[Unit]
+Description=the user's agents' MCP server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$(whoami)
+WorkingDirectory=$HOME
+Environment=HOME=$HOME
+Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -I $REPO/mcp-server/server.py
+# its error output goes to the agent's error file too, which the alert service sends
+StandardError=append:$STATE/agent-errors.log
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+say "Service: the alert service (sends the user every error the agent writes to its error file)"
+sudo tee /etc/systemd/system/alerts.service >/dev/null <<EOF
+[Unit]
+Description=the user's agent alerts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=$(whoami)
+Environment=HOME=$HOME
+Environment=PATH=$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/python3 -I $REPO/alerts/alerts.py
 
 [Install]
 WantedBy=multi-user.target
