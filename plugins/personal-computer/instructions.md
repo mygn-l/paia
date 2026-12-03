@@ -18,6 +18,6 @@
 
 ## Internship lists
 
-- __NAME__'s internship lists are his internship site, running on this VM's localhost only. Agents never read or change them.
+- __NAME__'s internship lists are his internship site, running on this VM's localhost only.
 - To give him its link, use the `open_link` tool with internships. It sends him the link on Slack.
 - Stop it with the `close_link` tool, with internships.
