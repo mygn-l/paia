@@ -22,10 +22,10 @@ PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (agents/ui-re
 LIBREOFFICE_VERSION="25.8.7.3-r0-ls13"  # linuxserver's LibreOffice image: for the agents, and for the user in the browser
 say() { printf '\n== %s\n' "$*"; }
 
-say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, and the basics of a developer machine: editors, search, build tools)"
+say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, Java, PDF tools, and the basics of a developer machine: editors, search, build tools)"
 sudo apt-get update -q
 sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils \
-  vim nano less jq ripgrep build-essential htop tree
+  vim nano less jq ripgrep build-essential htop tree default-jdk
 
 say "Google Chrome"
 if ! command -v google-chrome-stable >/dev/null; then
