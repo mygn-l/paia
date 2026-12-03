@@ -27,7 +27,8 @@
     "send_reply",
     "open_link",
     "close_link",
-    "convert_document"
+    "convert_document",
+    "developer_activity"
   ],
   "may_ask": [
     "web-advisor",
