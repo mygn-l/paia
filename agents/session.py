@@ -1,7 +1,7 @@
 """Keeping an always-running agent's Claude session going: its run.py runs it, and it's all an agent is. The
-session is persistent (started again if it's gone, continuing the same day's conversation), starts fresh every
-day at 3AM Eastern, compacts after 2 quiet hours, and closes while the agents are paused for Claude's usage limit
-(usage_guard.py). Whatever is attached to the agent (like a queue, queues.py) asks whether it's
+session starts fresh each time the agent program starts and every day at 3AM Eastern; while the program runs, a session
+that's gone (like after Claude's usage limit, during which it's closed: usage_guard.py) is started again, continuing
+the same day's conversation. It compacts after 2 quiet hours. Whatever is attached to the agent (like a queue, queues.py) asks whether it's
 ready for something and gives it, through ready() and give(), under the agent's lock, so only one types at a time.
 
 An agent is described by a dict (agent()): its name, and everything that follows from it: its settings and mcp
@@ -174,7 +174,11 @@ def agent(name, prepare=None):
 
 
 def run(a, interval=5):
-    """Run agent `a` until it's stopped: check it every `interval` seconds. Its run.py does this."""
+    """Run agent `a` until it's stopped: check it every `interval` seconds. Its run.py does this. It starts a fresh
+    conversation: today's is forgotten, unless its session is still open."""
+    with lock(a):
+        if not session_alive(a):
+            json_files.write(a["state"], {})
     while True:
         with lock(a):
             check(a)
