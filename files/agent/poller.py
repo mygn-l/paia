@@ -158,10 +158,10 @@ def catch_up_text(checked, missed):
     """The catch-up task: when Slack was last checked, then per conversation how many
     messages it missed and a link to the first."""
     off = datetime.fromtimestamp(checked, common.TIMEZONE).strftime("%Y-%m-%d %H:%M %Z")
-    lines = [f"Slack activity missed while the agent was off or couldn't reach Slack (last good check {off}), by conversation:"]
+    lines = [off]
     for pointers in missed.values():
         first = min(pointers, key=lambda p: p["ts"])
-        lines.append(f"- {len(pointers)} message(s), from {first['link']}")
+        lines.append(f"{len(pointers)} {first['link']}")
     return "\n".join(lines)
 
 
@@ -185,7 +185,7 @@ def poll_slack(state):
         pointer = {"ts": float(m["ts"]), "link": m["permalink"]}
         if channel == agent_dm:
             if m.get("user") == ming:  # only the user's; the system's own messages (even a long one Slack split) never come back
-                secretary_queue.add_task("message from the user", f"The user sent you a message on Slack: {pointer['link']}")  # no burst: to the secretary, which may forward it to the developer
+                secretary_queue.add_task("message from the user", pointer["link"])  # no burst: to the secretary, which may forward it to the developer
         else:
             if channel not in mine:
                 mine = remembered_conversations(time.time(), force=True)

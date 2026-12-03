@@ -21,9 +21,6 @@ TIMEOUT = 30 * 60  # seconds before a review is stopped
 CHROME = "/usr/bin/google-chrome-stable"  # installed by setup.sh
 LOCAL = ("localhost", "127.0.0.1")
 NO_PROXY = "http://127.0.0.1:9"  # nothing listens there, so Chrome reaches only what bypasses it: this machine
-PROMPT = ("Open {url} and use the site as a person would, to check this: {task}\nLook at every screen you reach, "
-          "at desktop width and at phone width (390x844). Report what a user would notice, most severe first: "
-          "where it is, what you did, what you saw and what you expected. If nothing is wrong, say so.")
 
 
 def answers(port):
@@ -51,7 +48,7 @@ def ui_review(url, task):
                            "--allowed-origins", f"{u.scheme}://{u.netloc}"]}
         servers = Path(empty, "chrome.json")
         servers.write_text(json.dumps({"mcpServers": {"chrome": chrome}}))
-        r = subprocess.run(["claude", "-p", PROMPT.format(url=url, task=task), "--tools", "",
+        r = subprocess.run(["claude", "-p", f"{url}\n{task}", "--append-system-prompt-file", str(common.UI_REVIEWER_INSTRUCTIONS), "--tools", "",
                             "--strict-mcp-config", "--mcp-config", str(servers),
                             "--settings", str(common.UI_REVIEWER_SETTINGS)],
                            cwd=empty, capture_output=True, text=True, timeout=TIMEOUT,

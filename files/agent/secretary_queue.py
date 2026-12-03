@@ -27,7 +27,7 @@ def add_task(name, task):
 
 def item_text(name, task):
     """What the secretary is given."""
-    return f"New item [item {name}]: {task['name']}\n{task['task']}"
+    return "\n".join(line for line in (f"[item {name}] {task['name']}", task["task"]) if line)
 
 
 def check():

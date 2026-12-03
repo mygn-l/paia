@@ -35,9 +35,11 @@ INTERNSHIPS_DB = "internships"  # its database; one collection per list
 INTERNSHIPS_LISTS = ("companies", "academia", "events", "scholarships", "jobs")
 INTERNSHIPS_TIMEOUT_MS = 15000  # how long to look for the cluster before failing
 REVIEWER_SETTINGS = STATE / "reviewer-settings.json"  # the reviewer: may look, never change or post
+REVIEWER_INSTRUCTIONS = REPO / "agents" / "reviewer.md"
 EDITOR_PORT = 8443  # code-server, the user's code editor, on this machine's localhost only (setup.sh); opened with tunnel.sh editor
 FILES_PORT = 8444  # File Browser, the user's file manager, on this machine's localhost only (setup.sh); opened with tunnel.sh files
 UI_REVIEWER_SETTINGS = STATE / "ui-reviewer-settings.json"  # the UI reviewer: clicks around a site, never sees code or page JavaScript
+UI_REVIEWER_INSTRUCTIONS = REPO / "agents" / "ui-reviewer.md"
 UI_REVIEWER_CHROME = STATE / "ui-reviewer" / "node_modules" / ".bin" / "playwright-mcp"  # its hands on Chrome, installed by setup.sh
 DEVELOPER_WORKDIR = HOME / "developer"  # where the developer works
 SECRETARY_QUEUE = STATE / "secretary-queue"  # one file per task for the secretary, oldest name first
@@ -154,11 +156,11 @@ def pointer_lines(source, pointers):
     lines = []
     for p in pointers:
         if source == "email":
-            lines.append(f"- email {p['id']}: {EMAILS_LIST / (p['id'] + '.txt')}")
+            lines.append(f"email {p['id']}: {EMAILS_LIST / (p['id'] + '.txt')}")
         elif source == "github":
-            lines.append(f"- {p['kind']}: {p['link']}")
+            lines.append(f"{p['kind']}: {p['link']}")
         else:
-            lines.append(f"- {p['link']}")
+            lines.append(p["link"])
     return lines
 
 

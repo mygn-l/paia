@@ -9,13 +9,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
-import render  # noqa: E402
 import secretary_queue  # noqa: E402
 
 CHECK_INTERVAL = 60  # seconds between checks
 SILENCE_AFTER = 2 * 60 * 60  # seconds without any item for either agent before the silence check
 SILENCE_NAME = "silence check"
-SILENCE_TASK = "Check whether the silence is weird."  # how is in agents/secretary-tasks/silence.md
 
 
 def check():
@@ -30,7 +28,7 @@ def check():
         if name not in state:
             state[name] = today if clock >= entry["time"] else None
         elif state[name] != today and clock >= entry["time"]:
-            secretary_queue.add_task(name, render.render(entry["task"]))
+            secretary_queue.add_task(name, "")
             state[name] = today
             common.say("scheduled task pushed:", name)
     check_silence(state)
@@ -51,6 +49,6 @@ def check_silence(state):
     compacted = secretary.get("compacted") or not secretary.get("last_item")
     queue_empty = not common.SECRETARY_QUEUE.exists() or not any(common.SECRETARY_QUEUE.glob("*.json"))
     if time.time() - last >= SILENCE_AFTER and compacted and queue_empty:
-        secretary_queue.add_task(SILENCE_NAME, SILENCE_TASK)
+        secretary_queue.add_task(SILENCE_NAME, "")
         state[SILENCE_NAME] = time.time()
         common.say("scheduled task pushed:", SILENCE_NAME)

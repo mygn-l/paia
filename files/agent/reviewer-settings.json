@@ -1,4 +1,8 @@
 {
+  "claudeMdExcludes": [
+    "__HOME__/developer/CLAUDE.md",
+    "__HOME__/secretary/CLAUDE.md"
+  ],
   "permissions": {
     "defaultMode": "default",
     "allow": [

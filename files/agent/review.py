@@ -19,10 +19,8 @@ def review(repo, branch, linear_project=None, level=REVIEW_LEVEL):
     """The review's findings as text, at the given /code-review effort level. Raises if the review fails."""
     prompt = f"/code-review {level} {branch}"
     if linear_project:
-        prompt += (f"\n\nAlso take the Linear project into account: {linear_project}. Read it with "
-                   "the Linear tools (its goal, milestones, issues and their checkboxes), and report "
-                   "what the branch misses from it or does beyond it.")
-    r = subprocess.run(["claude", "-p", prompt,
+        prompt += f"\n{linear_project}"
+    r = subprocess.run(["claude", "-p", prompt, "--append-system-prompt-file", str(common.REVIEWER_INSTRUCTIONS),
                         "--settings", str(common.REVIEWER_SETTINGS)],
                        cwd=repo, capture_output=True, text=True, timeout=REVIEW_TIMEOUT)
     if r.returncode != 0:

@@ -17,7 +17,7 @@ def developer():
 
 def item_text(name, item):
     """What the agent is given: the item's pointers, nothing else."""
-    return "\n".join([f"New item [item {name}]: {item['source']}, {item['place']}",
+    return "\n".join([f"[item {name}] {item['source']}, {item['place']}",
                       *common.pointer_lines(item["source"], item["pointers"])])
 
 

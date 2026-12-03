@@ -1,5 +1,5 @@
 """Fills a template with the profile's values (__NAME__, __EMAIL__, ...), the repo's folder (__REPO__)
-and the folder of the filled-in rules (__RULES__). Used by install.sh for every rule and settings file.
+the folder of the filled-in rules (__RULES__) and the home folder (__HOME__). Used by install.sh for every rule and settings file.
 Usage: render.py <template> <output>"""
 import re
 import sys
@@ -13,7 +13,7 @@ RULES = common.HOME / ".claude" / "agent-rules"  # where install.sh writes the r
 
 def render(text):
     """The text with every __NAME__-style placeholder filled in. Raises on one it doesn't know."""
-    values = {**common.profile(), "REPO": str(common.REPO), "RULES": str(RULES)}
+    values = {**common.profile(), "REPO": str(common.REPO), "RULES": str(RULES), "HOME": str(common.HOME)}
 
     def fill(match):
         if match.group(1) not in values:

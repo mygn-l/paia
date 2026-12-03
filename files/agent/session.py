@@ -24,8 +24,7 @@ EXIT_TIMEOUT = 20  # seconds to wait for /exit before closing the session by for
 TMUX = ["tmux", "-L", "agent"]  # a private tmux server, separate from the user's
 TMUX_TIMEOUT = 30
 IDLE = "idle"
-CONTINUE_TEXT = ("You were shut off at Claude's usage limit in the middle of an item. "
-                 "The limit has reset: continue that item where you left off.")
+CONTINUE = "continue"  # after the usage limit, see "System" in the agents' instructions
 
 
 def tmux(*args, check=True, stdin=None):
@@ -162,7 +161,7 @@ def check(a, item_text):
     if not chat_free(a, state):
         return
     if state.get("interrupted"):  # shut off mid-item at the usage limit: continue it
-        type_in(a, CONTINUE_TEXT)
+        type_in(a, CONTINUE)
         state["interrupted"] = False
         common.write_json(a["state"], state)
         return
