@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Internship Targets</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root { --bg: #eceee9; --surface: #fff; --fg: #0f1410; --muted: #5a645d; --line: #c9d0c9; --accent: #1f6f4a; --accent-fg: #fff; --hit: #fff1b8; --hit-line: #d9b33a; --new: #e3f1e9; --todo: #dbe8fb; --todo-fg: #1d4f91; --applied: #fbeccb; --applied-fg: #7a5208; --overdue: #b3261e; --later-line: #7fa3e0; --open: #ece2fb; --open-line: #9b7fd1; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c0f0d; --surface: #222a25; --fg: #f4f7f5; --muted: #8f9a93; --line: #39443d; --accent: #5cc38f; --accent-fg: #0d1a12; --hit: #4a3f12; --hit-line: #c9a43a; --new: #1f3a2b; --todo: #24426e; --todo-fg: #cfe0fb; --applied: #5c4712; --applied-fg: #ffe3a3; --overdue: #ff8a80; --later-line: #3a5f99; --open: #34264d; --open-line: #7d63b3; color-scheme: dark; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 "Figtree", system-ui, sans-serif; }
+[hidden] { display: none !important; }
+button { font: inherit; color: var(--fg); cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+.wrap { max-width: 1220px; margin: 0 auto; padding: 0 16px 64px; }
+nav { display: flex; flex-wrap: wrap; gap: 0; margin-bottom: 2px; }
+nav a { padding: 0 6px; border: 1px solid transparent; border-radius: 4px; color: var(--muted); text-decoration: none; font-weight: 500; font-size: .78rem; line-height: 1.5; }
+nav a.on { background: var(--surface); color: var(--fg); border: 1px solid var(--line); }
+h1, h2 { font-family: "Bricolage Grotesque", system-ui, sans-serif; margin: 0; }
+h1 { font-size: 1.35rem; line-height: 1.1; margin-bottom: 6px; }
+h2 { font-family: "Figtree", system-ui, sans-serif; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 10px; }
+.sub { color: var(--muted); font-size: .85rem; margin: -4px 0 6px; }
+#total { margin-left: auto; align-self: center; color: var(--muted); font-size: .85rem; }
+#total strong { font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 1rem; color: var(--fg); margin-right: 4px; }
+.bar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+form { display: flex; flex-wrap: wrap; gap: 6px; }
+#q, #cat { font: inherit; font-size: .9rem; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); }
+#q { flex: 1; outline: none; }
+#q:focus { border-color: var(--accent); }
+#add { font-weight: 600; font-size: .9rem; padding: 4px 14px; border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-fg); }
+.filters { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.filters button, .pager button { font-size: .8rem; padding: 1px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.filters button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+#shuffle { margin-left: 8px; }
+#status { margin: 4px 0 0; color: var(--muted); font-size: .85rem; }
+#status:empty { display: none; }
+#status strong { color: var(--fg); }
+#suggest { display: grid; gap: 6px; margin-top: 6px; color: var(--muted); }
+#suggest div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#suggest button { font-size: .92rem; padding: 4px 10px; border: 1px solid var(--hit-line); border-radius: 6px; background: var(--hit); }
+#suggest small { color: var(--muted); margin-left: 4px; }
+.main { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; }
+#toc { position: sticky; top: var(--head, 130px); align-self: start; max-height: calc(100vh - var(--head, 130px)); overflow-y: auto; padding: 10px 0 20px; }
+#toc button { display: block; width: 100%; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--muted); font-size: .8rem; line-height: 1.3; text-align: left; }
+#toc button:hover { background: var(--surface); color: var(--fg); }
+#toc button:last-child { border-bottom: 0; }
+@media (max-width: 900px) { .main { grid-template-columns: 150px minmax(0, 1fr); gap: 14px; } }
+@media (max-width: 520px) { .main { display: block; } #toc { display: none; } }
+#groups { display: grid; gap: 22px; margin-top: 14px; }
+ul.checks { display: block; columns: 3 240px; column-gap: 24px; }
+ul.checks li { border: 0; background: none; break-inside: avoid; font-weight: 400; }
+ul.checks .item { display: grid; grid-template-columns: 16px 1fr; align-items: start; gap: 8px; padding: 4px 0; cursor: pointer; }
+ul.checks input { width: 16px; height: 16px; margin: 0; flex-shrink: 0; position: relative; top: 2px; accent-color: var(--accent); cursor: pointer; }
+#groups section { scroll-margin-top: calc(var(--head, 130px) + 10px); }
+ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 8px; }
+li { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: .9rem; font-weight: 500; }
+.item { position: relative; color: inherit; background: none; border: 0; padding: 4px 10px; display: flex; align-items: center; gap: 6px; }
+li:has(> .item.later) { border-color: var(--later-line); box-shadow: 0 0 0 1px var(--later-line); }
+li.open { background: var(--open); border-color: var(--open-line); }
+li.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+li.hit { background: var(--hit); border-color: var(--hit-line); }
+li.new { background: var(--new); }
+li.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 3px var(--hit-line); } to { box-shadow: 0 0 0 0 transparent; } }
+.dot { position: absolute; top: -8px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--applied-fg); color: var(--bg); font-size: .65rem; font-weight: 700; line-height: 16px; text-align: center; }
+.due { font-size: .78rem; color: var(--muted); white-space: nowrap; }
+.due.opens { color: var(--todo-fg); }
+#editor { position: absolute; z-index: 3; display: grid; gap: 4px; width: max-content; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, .18); }
+#editor label { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: .9rem; }
+#ed-later { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); font-size: .8rem; }
+#ed-later.on { background: var(--todo); border-color: var(--todo-fg); color: var(--todo-fg); font-weight: 600; }
+#editor input { font: inherit; padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.count { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: .8rem; }
+.count { justify-content: center; }
+.count output { min-width: 1.5em; text-align: center; color: var(--fg); font-weight: 600; }
+.count button { width: 22px; height: 22px; padding: 0; line-height: 1; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+#ed-msg { color: var(--muted); font-size: .85rem; }
+#ed-msg:empty { display: none; }
+#ed-remove { justify-self: center; font-size: .75rem; padding: 1px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--overdue); }
+#upcoming { margin-top: 18px; }
+#upcoming ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+#upcoming li { border: 0; background: none; display: grid; grid-template-columns: 13em 1fr; gap: 10px; align-items: baseline; }
+#upcoming .item { padding: 2px 0; align-items: flex-start; }
+.pager { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--muted); font-size: .88rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+  <nav><a href="/" id="nav-companies">Internships</a><a href="/events" id="nav-events">Hackathons &amp; events</a><a href="/scholarships" id="nav-scholarships">Scholarships</a><a href="/academia" id="nav-academia">Academia</a><a href="/jobs" id="nav-jobs">Jobs</a></nav>
+  <h1 id="heading"></h1>
+  <p class="sub" id="sub"></p>
+    <form id="f" autocomplete="off"><input id="q" type="text"><select id="cat"></select><button id="add" disabled>Add</button></form>
+    <div id="filters" class="filters" hidden>
+      <button type="button" id="later-filter" data-mode="only">Check later</button><button type="button" id="nolater-filter" data-mode="without">Without check later</button><button type="button" id="shuffle">Shuffle</button><span id="total" hidden></span>
+    </div>
+    <p id="status"></p>
+    <div id="suggest" hidden></div>
+  </div>
+  <div class="main"><aside id="toc"></aside><div>
+  <section id="upcoming" hidden><h2>Coming up</h2><ol id="upcoming-list"></ol><div class="pager" id="pager"><button type="button" id="prev">Previous</button><span id="page-info"></span><button type="button" id="next">Next</button></div></section>
+  <div id="groups"></div>
+  </div></div>
+  <div id="editor" hidden>
+    <div class="count" id="ed-applied" hidden><button type="button" id="ed-dec">−</button><output id="ed-count">0</output><button type="button" id="ed-inc">+</button></div>
+    <button type="button" id="ed-later" hidden>No opening</button>
+    <label id="ed-opens-row">Opens <input id="ed-opens" type="date"></label>
+    <label id="ed-deadline-row">Deadline <input id="ed-deadline" type="date"></label>
+    <button type="button" id="ed-remove">Remove</button>
+    <span id="ed-msg"></span>
+  </div>
+</div>
+<script>
+(function () {
+  var NEW_GROUP = "Unclassified";
+  var sub = function (what) { return "Type " + what + ". If it's already here it lights up; if not, press Add to add it."; };
+  var PAGES = {
+    companies: { title: "Internship Targets", sub: "", placeholder: "Company name, e.g. Jane Street", counted: true },
+    events: { title: "Hackathons & Events", sub: sub("a hackathon, competition or event"), placeholder: "Event name, e.g. ConUHacks" },
+    scholarships: { title: "Scholarships", sub: sub("a scholarship or award"), placeholder: "Scholarship name, e.g. NSERC USRA" },
+    academia: { title: "Academia", sub: sub("a university, lab or professor"), placeholder: "e.g. University of Toronto or RLLab" },
+    jobs: { title: "Jobs", sub: "", placeholder: "Job title, e.g. Software developer", checks: true }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var pageKey = { "/events": "events", "/scholarships": "scholarships", "/academia": "academia", "/jobs": "jobs" }[location.pathname] || "companies";
+  var page = PAGES[pageKey], api = "/api/" + pageKey;
+  var q = $("q"), cat = $("cat"), addBtn = $("add"), statusEl = $("status"), groupsEl = $("groups"), editor = $("editor");
+  var edDeadline = $("ed-deadline"), edOpens = $("ed-opens"), edMsg = $("ed-msg"), edCount = $("ed-count"), edDec = $("ed-dec"), edLater = $("ed-later");
+  document.title = $("heading").textContent = page.title;
+  $("sub").textContent = page.sub;
+  $("sub").hidden = !page.sub;
+  q.placeholder = page.placeholder;
+  $("nav-" + pageKey).className = "on";
+  $("ed-opens-row").hidden = $("ed-deadline-row").hidden = !!page.counted;
+  $("ed-applied").hidden = edLater.hidden = $("filters").hidden = !page.counted;
+  var state = { groups: [] }, saving = false, editing = null, editingIn = "groups", applied = 0, laterOn = false;
+  var laterMode = "", upcomingPage = 0, PAGE_SIZE = 5;
+  function norm(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function allItems() { var out = []; state.groups.forEach(function (g) { g.items.forEach(function (it) { out.push({ name: it, group: g.name }); }); }); return out; }
+  function detailsOf(name) { return (state.details && state.details[name]) || {}; }
+  function findExact(name) { var n = norm(name); return n ? allItems().filter(function (it) { return norm(it.name) === n; })[0] || null : null; }
+  function editDistance(a, b) {
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev.push(j);
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) cur.push(Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  function closestMatches(name) {
+    var n = norm(name);
+    return allItems().map(function (it) { it.d = editDistance(n, norm(it.name)); return it; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
+  }
+  function containingMatches(name, skip) {
+    var n = norm(name);
+    return allItems().map(function (it) { it.at = norm(it.name).indexOf(n); it.len = norm(it.name).length; return it; })
+      .filter(function (it) { return it.at !== -1 && skip.indexOf(it.name) === -1; })
+      .sort(function (a, b) { return a.at - b.at || a.len - b.len; }).slice(0, 3);
+  }
+  function suggestionRow(label, list) {
+    var row = el("div");
+    row.append(label);
+    list.forEach(function (m) {
+      var btn = el("button", null, m.name);
+      btn.type = "button";
+      btn.appendChild(el("small", null, m.group));
+      btn.addEventListener("click", function () { q.value = m.name; render(); q.focus(); });
+      row.appendChild(btn);
+    });
+    return row;
+  }
+  function renderSuggestions(closest, containing, typed) {
+    var box = $("suggest");
+    box.textContent = "";
+    box.hidden = !closest.length && !containing.length;
+    if (closest.length) box.appendChild(suggestionRow("Did you mean:", closest));
+    if (containing.length) box.appendChild(suggestionRow("Contains “" + typed + "”:", containing));
+  }
+  function setStatus(parts) { statusEl.textContent = ""; parts.forEach(function (p) { statusEl.append(typeof p === "object" ? el("strong", null, p.bold) : p); }); }
+  function parseDate(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function daysLeft(s) { var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((parseDate(s) - t) / 86400000); }
+  function shortDate(s) { return parseDate(s).toLocaleDateString("en-CA", { month: "short", day: "numeric" }); }
+  function dueText(s) { var d = daysLeft(s); return d === 0 ? "Closes today" : "Closes " + shortDate(s) + " · " + d + "d left"; }
+  function opensText(s) { var d = daysLeft(s); return d === 0 ? "Opens today" : "Opens " + shortDate(s) + " · in " + d + "d"; }
+  function nextDate(det) {
+    if (det.opens && daysLeft(det.opens) >= 0) return { date: det.opens, text: opensText(det.opens), cls: "due opens" };
+    if (det.deadline && daysLeft(det.deadline) >= 0) return { date: det.deadline, text: dueText(det.deadline), cls: "due" };
+    return null;
+  }
+  function itemButton(name) {
+    var det = detailsOf(name), btn = el("button", "item");
+    btn.type = "button";
+    btn.appendChild(el("span", "name", name));
+    if (det.applied) btn.appendChild(el("span", "dot", det.applied));
+    if (det.later) btn.classList.add("later");
+    btn.dataset.name = name;
+    btn.addEventListener("click", function () { if (editing === name) closeEditor(); else openEditor(name, btn); });
+    return btn;
+  }
+  function checkRow(name) {
+    var row = el("label", "item"), box = el("input");
+    box.type = "checkbox";
+    box.checked = !!detailsOf(name).checked;
+    box.addEventListener("change", function () {
+      post(api + "/details", { name: name, checked: box.checked }).then(function (data) { state = data; renderTotal(); })
+        .catch(function (err) { box.checked = !box.checked; setStatus([err.message]); });
+    });
+    row.dataset.name = name;
+    row.appendChild(box);
+    row.appendChild(el("span", "name", name));
+    return row;
+  }
+  function renderUpcoming() {
+    var list = $("upcoming-list");
+    var rows = allItems().map(function (it) { return { name: it.name, next: nextDate(detailsOf(it.name)) }; })
+      .filter(function (r) { return r.next; }).sort(function (a, b) { return a.next.date < b.next.date ? -1 : a.next.date > b.next.date ? 1 : 0; });
+    list.textContent = "";
+    $("upcoming").hidden = rows.length === 0;
+    var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    upcomingPage = Math.min(upcomingPage, pages - 1);
+    var start = upcomingPage * PAGE_SIZE;
+    $("pager").hidden = pages === 1;
+    $("page-info").textContent = (start + 1) + "–" + Math.min(start + PAGE_SIZE, rows.length) + " of " + rows.length;
+    $("prev").disabled = upcomingPage === 0;
+    $("next").disabled = upcomingPage === pages - 1;
+    rows.slice(start, start + PAGE_SIZE).forEach(function (r) {
+      var li = el("li");
+      li.appendChild(el("span", r.next.cls, r.next.text));
+      li.appendChild(itemButton(r.name));
+      list.appendChild(li);
+    });
+  }
+  function renderTotal() {
+    var box = $("total"), total = 0;
+    box.hidden = !page.counted;
+    if (!page.counted) return;
+    allItems().forEach(function (it) { total += detailsOf(it.name).applied || 0; });
+    box.textContent = "";
+    box.append(el("strong", null, total), total === 1 ? "application" : "applications");
+  }
+  function showCount() { edCount.textContent = applied; edDec.disabled = applied === 0; }
+  function openEditor(name, btn) {
+    var det = detailsOf(name);
+    editing = name;
+    editingIn = btn.closest("#upcoming-list") ? "upcoming-list" : "groups";
+    edOpens.value = det.opens || "";
+    edDeadline.value = det.deadline || "";
+    applied = det.applied || 0;
+    showCount();
+    laterOn = !!det.later;
+    edLater.classList.toggle("on", laterOn);
+    edMsg.textContent = "";
+    editor.hidden = false;
+    render();
+  }
+  function findAnchor(id) { return [].filter.call($(id).querySelectorAll(".item"), function (b) { return b.dataset.name === editing; })[0] || null; }
+  function placeEditor() {
+    var anchor = findAnchor(editingIn) || findAnchor("groups");
+    if (!anchor) return;
+    var r = anchor.getBoundingClientRect(), w = editor.offsetWidth, h = editor.offsetHeight;
+    var top = r.bottom + 6;
+    if (top + h > window.innerHeight && r.top - h - 6 > 0) top = r.top - h - 6;
+    editor.style.left = Math.max(16, Math.min(r.left, document.documentElement.clientWidth - w - 16)) + window.scrollX + "px";
+    editor.style.top = top + window.scrollY + "px";
+  }
+  function closeEditor() { editing = null; editor.hidden = true; render(); }
+  function post(url, body) {
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (res) {
+      return res.json().then(function (data) { if (!res.ok) throw new Error(data.error || "Server error " + res.status); return data; });
+    });
+  }
+  function saveDetails() {
+    post(api + "/details", page.counted ? { name: editing, applied: applied, later: laterOn } : { name: editing, opens: edOpens.value, deadline: edDeadline.value })
+      .then(function (data) { state = data; edMsg.textContent = ""; render(); })
+      .catch(function (err) { edMsg.textContent = err.message; });
+  }
+  edLater.addEventListener("click", function () { laterOn = !laterOn; edLater.classList.toggle("on", laterOn); saveDetails(); });
+  [edDeadline, edOpens].forEach(function (f) { f.addEventListener("change", saveDetails); });
+  edDec.addEventListener("click", function () { applied--; showCount(); saveDetails(); });
+  $("ed-inc").addEventListener("click", function () { applied++; showCount(); saveDetails(); });
+  $("ed-remove").addEventListener("click", function () {
+    var name = editing;
+    post(api + "/remove", { name: name }).then(function (data) { state = data; closeEditor(); setStatus(["Removed ", { bold: name }, "."]); })
+      .catch(function (err) { edMsg.textContent = err.message; });
+  });
+  $("prev").addEventListener("click", function () { upcomingPage--; renderUpcoming(); saveView(); });
+  $("next").addEventListener("click", function () { upcomingPage++; renderUpcoming(); saveView(); });
+  document.addEventListener("pointerdown", function (e) { if (editing !== null && !editor.contains(e.target) && !e.target.closest(".item")) closeEditor(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && editing !== null) closeEditor(); });
+  var filters = $("filters");
+  filters.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn || btn.id === "shuffle") return;
+    if (!btn.dataset.mode) return;
+    laterMode = laterMode === btn.dataset.mode ? "" : btn.dataset.mode;
+    filters.querySelectorAll("[data-mode]").forEach(function (b) { b.className = b.dataset.mode === laterMode ? "on" : ""; });
+    if (editing !== null) closeEditor(); else render();
+  });
+  $("shuffle").addEventListener("click", function () {
+    var pool = allItems().filter(function (it) { return it.group !== NEW_GROUP && !detailsOf(it.name).applied && inCountry(it.name); });
+    if (!pool.length) return setStatus(["No unapplied companies under this filter."]);
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    q.value = pick.name;
+    render();
+    setStatus(["Shuffled: ", { bold: pick.name }, " under " + pick.group + "."]);
+    var b = findButton(pick.name);
+    if (b) b.scrollIntoView({ block: "center" });
+  });
+  function findButton(name) { return [].filter.call(groupsEl.querySelectorAll(".item"), function (b) { return b.dataset.name === name; })[0]; }
+  function inCountry(name) {
+    var later = !!detailsOf(name).later;
+    return laterMode === "only" ? later : laterMode === "without" ? !later : true;
+  }
+  var bar = document.querySelector(".bar");
+  new ResizeObserver(function () { document.documentElement.style.setProperty("--head", bar.offsetHeight + "px"); }).observe(bar);
+  var viewKey = "view-" + pageKey, restored = false;
+  function saveView() {
+    if (!restored) return;
+    try { localStorage.setItem(viewKey, JSON.stringify({ y: window.scrollY, q: q.value, mode: laterMode, editing: editing, page: upcomingPage })); } catch (e) {}
+  }
+  window.addEventListener("scroll", saveView, { passive: true });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  function restoreView() {
+    var v = {};
+    try { v = JSON.parse(localStorage.getItem(viewKey)) || {}; } catch (e) {}
+    q.value = v.q || "";
+    laterMode = v.mode || "";
+    upcomingPage = v.page || 0;
+    filters.querySelectorAll("[data-mode]").forEach(function (b) { b.className = b.dataset.mode === laterMode ? "on" : ""; });
+    render();
+    window.scrollTo(0, v.y || 0);
+    var b = v.editing && findButton(v.editing);
+    if (b) openEditor(v.editing, b);
+    restored = true;
+    saveView();
+  }
+  function render() {
+    saveView();
+    var term = norm(q.value), exact = findExact(q.value);
+    var toc = $("toc");
+    groupsEl.textContent = toc.textContent = "";
+    var open = new Set(state.openInternships || []);
+    state.groups.forEach(function (g) {
+      var shown = g.items.filter(inCountry);
+      if (!shown.length && (g.name === NEW_GROUP || laterMode)) return;
+      var sec = el("section"), ul = el("ul"), link = el("button", null, g.name);
+      sec.appendChild(el("h2", null, g.name));
+      link.type = "button";
+      link.addEventListener("click", function () { sec.scrollIntoView({ block: "start" }); });
+      toc.appendChild(link);
+      if (page.checks) ul.className = "checks";
+      shown.sort(function (a, b) { return a.localeCompare(b, "en", { sensitivity: "base" }); }).forEach(function (it) {
+        var li = el("li");
+        li.appendChild(page.checks ? checkRow(it) : itemButton(it));
+        li.classList.toggle("selected", it === editing);
+        li.classList.toggle("open", open.has(it) && !detailsOf(it).later && !detailsOf(it).applied);
+        li.classList.toggle("new", g.name === NEW_GROUP);
+        li.classList.toggle("hit", !!term && norm(it).indexOf(term) !== -1);
+        li.classList.toggle("flash", !!exact && exact.name === it);
+        ul.appendChild(li);
+      });
+      sec.appendChild(ul);
+      groupsEl.appendChild(sec);
+    });
+    renderUpcoming();
+    renderTotal();
+    if (editing !== null) placeEditor();
+    var name = q.value.trim(), look = name && !exact && !saving;
+    var closest = look ? closestMatches(name) : [];
+    renderSuggestions(closest, look ? containingMatches(name, closest.map(function (m) { return m.name; })) : [], name);
+    addBtn.disabled = saving || !name || !!exact;
+    if (saving || !name) return;
+    if (exact) setStatus(["Already on the list: ", { bold: exact.name }, " under " + exact.group + "."]);
+    else setStatus(["Not on the list. Press Add to add ", { bold: name }, " to " + cat.value + "."]);
+  }
+  $("f").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = q.value.trim();
+    if (!name || findExact(name) || saving) return;
+    saving = true;
+    setStatus(["Saving ", { bold: name }, "…"]);
+    render();
+    post(api, { name: name, group: cat.value }).then(function (data) {
+      saving = false;
+      state = data;
+      q.value = "";
+      render();
+      setStatus(["Added ", { bold: name }, " to " + cat.value + "."]);
+    }).catch(function (err) { saving = false; render(); setStatus([err.message]); });
+  });
+  q.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    var known = findExact(q.value);
+    if (!known) return;
+    var b = findButton(known.name);
+    if (!b) return setStatus([{ bold: known.name }, " is hidden by the current filter."]);
+    b.scrollIntoView({ block: "center" });
+    var li = b.parentNode;
+    li.classList.remove("flash");
+    void li.offsetWidth;
+    li.classList.add("flash");
+  });
+  q.addEventListener("input", render);
+  cat.addEventListener("change", render);
+  fetch(api).then(function (r) { return r.json(); }).then(function (data) {
+    state = data;
+    state.groups.forEach(function (g) { var o = el("option", null, g.name); o.value = g.name; cat.appendChild(o); });
+    cat.value = NEW_GROUP;
+    restoreView();
+    q.focus({ preventScroll: true });
+  });
+})();
+</script>
+</body>
+</html>

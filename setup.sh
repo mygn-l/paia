@@ -20,7 +20,6 @@ CODE_SERVER_VERSION="4.145.2"  # the user's code editor in the browser
 FILE_BROWSER_VERSION="2.63.23"  # the user's file manager in the browser
 PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (agents/ui-reviewer/ask.py)
 LIBREOFFICE_VERSION="25.8.7.3-r0-ls13"  # linuxserver's LibreOffice image: for the agents, and for the user in the browser
-INTERNSHIPS_REPO="mygn-l/internship-targets"  # the user's internship site
 say() { printf '\n== %s\n' "$*"; }
 
 say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, and the basics of a developer machine: editors, search, build tools)"
@@ -130,14 +129,14 @@ WantedBy=multi-user.target
 UNIT
 sudo systemctl daemon-reload
 
-say "Your internship lists: the internship-targets site, on this VM's localhost only; open them with links/tunnel.sh internships"
-SITE="$HOME/internship-targets"  # the site, cloned from GitHub (private: its secrets.env holds the database's connection string)
-sudo systemctl stop internships 2>/dev/null || true  # its files can't be replaced while it runs
-rm -rf "$SITE"  # fresh every time, like the LibreOffice container: its latest code and a new Python of its own
-gh repo clone "$INTERNSHIPS_REPO" "$SITE" -- -q
-chmod 600 "$SITE/secrets.env"
-python3 -m venv "$SITE/.venv"
-"$SITE/.venv/bin/pip" install -q -r "$SITE/requirements.txt"
+say "Your internship lists: the internship site (internships/), on this VM's localhost only; open them with links/tunnel.sh internships"
+SITE_PYTHON="$STATE/internships"  # the site's own Python, with the MongoDB driver
+sudo systemctl stop internships 2>/dev/null || true  # its Python can't be replaced while it runs
+install -d -m 700 "$STATE"
+rm -rf "$SITE_PYTHON"  # fresh every time, like the LibreOffice container
+python3 -m venv "$SITE_PYTHON"
+"$SITE_PYTHON/bin/pip" install -q -r "$REPO/internships/requirements.txt"
+"$SITE_PYTHON/bin/python" -I "$REPO/internships/seed.py"  # the default lists: only what isn't there yet
 sudo tee /etc/systemd/system/internships.service >/dev/null <<UNIT
 [Unit]
 Description=the user's internship lists (the site)
@@ -146,8 +145,8 @@ Wants=network-online.target
 
 [Service]
 User=$(whoami)
-WorkingDirectory=$SITE
-ExecStart=$SITE/.venv/bin/python server.py
+Environment=HOME=$HOME
+ExecStart=$SITE_PYTHON/bin/python -I $REPO/internships/server.py
 Restart=always
 RestartSec=10
 

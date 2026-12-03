@@ -9,7 +9,7 @@ NAMED = ("editor", "files", "office", "internships")
 EDITOR_PORT = 8443  # code-server, the user's code editor, on this machine's localhost only (setup.sh)
 FILES_PORT = 8444  # File Browser, the user's file manager, on this machine's localhost only (setup.sh)
 LIBREOFFICE_PORT = 8445  # LibreOffice in the browser, its container's port on this machine's localhost only (setup.sh)
-INTERNSHIPS_PORT = 4321  # the user's internship lists: the internship site (its config.py), on this machine's localhost only
+INTERNSHIPS_PORT = 4321  # the user's internship lists: the internship site (internships/), on this machine's localhost only
 TIMEOUT = 20 * 60  # seconds; Cloudflare can take several tries to give a link
 TARGET = {"type": "string", "description": "a port number, or editor, files, office or internships"}
 
