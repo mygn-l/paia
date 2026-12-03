@@ -20,12 +20,13 @@ CODE_SERVER_VERSION="4.145.2"  # the user's code editor in the browser
 FILE_BROWSER_VERSION="2.63.23"  # the user's file manager in the browser
 PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (agents/ui-reviewer/ask.py)
 LIBREOFFICE_VERSION="25.8.7.3-r0-ls13"  # linuxserver's LibreOffice image: for the agents, and for the user in the browser
+MONGOSH_VERSION="2.14.3"  # the MongoDB shell, which Ubuntu doesn't package
 say() { printf '\n== %s\n' "$*"; }
 
-say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, Java, PDF tools, and the basics of a developer machine: editors, search, build tools)"
+say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, Java and Maven, C and C++ with CMake and Clang, the Postgres and Redis clients, PDF tools, and the basics of a developer machine: editors, search, build tools)"
 sudo apt-get update -q
 sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils \
-  vim nano less jq ripgrep build-essential htop tree default-jdk
+  vim nano less jq ripgrep build-essential htop tree default-jdk maven cmake clang clangd postgresql-client redis-tools
 
 say "Google Chrome"
 if ! command -v google-chrome-stable >/dev/null; then
@@ -39,6 +40,14 @@ if [ "$(cloudflared --version 2>/dev/null | cut -d' ' -f3)" != "$CLOUDFLARED_VER
   curl -fsSL -o /tmp/cloudflared "https://github.com/cloudflare/cloudflared/releases/download/$CLOUDFLARED_VERSION/cloudflared-linux-amd64"
   sudo install -m 755 /tmp/cloudflared /usr/local/bin/cloudflared
   rm -f /tmp/cloudflared
+fi
+
+say "The MongoDB shell, mongosh $MONGOSH_VERSION"
+if [ "$(mongosh --version 2>/dev/null)" != "$MONGOSH_VERSION" ]; then
+  curl -fsSL -o /tmp/mongosh.tgz "https://github.com/mongodb-js/mongosh/releases/download/v$MONGOSH_VERSION/mongosh-$MONGOSH_VERSION-linux-x64.tgz"
+  tar xzf /tmp/mongosh.tgz -C /tmp
+  sudo install -m 755 "/tmp/mongosh-$MONGOSH_VERSION-linux-x64/bin/mongosh" /usr/local/bin/mongosh
+  rm -rf /tmp/mongosh.tgz "/tmp/mongosh-$MONGOSH_VERSION-linux-x64"
 fi
 
 say "Let the sandbox work (Ubuntu's restriction on it off, also after reboots)"
