@@ -7,6 +7,7 @@
 #   bash tunnel.sh stop <port>   stop it
 #   bash tunnel.sh editor        the same for the code editor (code-server): the link and its password go to his work email
 #   bash tunnel.sh files         the same for the file manager (File Browser): the link, his name and password go to his work email
+#   bash tunnel.sh office        the same for LibreOffice in the browser: the link, his name and password go to his work email
 set -euo pipefail
 
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -16,11 +17,11 @@ TRIES=5           # Cloudflare turns down new free links when they are asked for
 WAIT_SECONDS=60   # how long each try waits for the link
 RETRY_SECONDS=20  # the wait before the next try grows by this much each time
 
-usage() { echo "Usage: bash tunnel.sh <port>|editor|files | bash tunnel.sh stop <port>|editor|files" >&2; exit 2; }
+usage() { echo "Usage: bash tunnel.sh <port>|editor|files|office | bash tunnel.sh stop <port>|editor|files|office" >&2; exit 2; }
 [ "${1:-}" = stop ] && { action=stop; port="${2:-}"; } || { action=start; port="${1:-}"; }
 common() { python3 -I -c "import sys; sys.path.insert(0, '$HERE'); import common; print(common.$1)"; }
 what="the site on port $port"
-login=""  # editor or files: the link goes to his work email with how to log in (send_login.py)
+login=""  # editor, files or office: the link goes to his work email with how to log in (send_login.py)
 if [ "$port" = editor ]; then
   port="$(common EDITOR_PORT)"
   login=editor
@@ -29,6 +30,10 @@ elif [ "$port" = files ]; then
   port="$(common FILES_PORT)"
   login=files
   what="your file manager"
+elif [ "$port" = office ]; then
+  port="$(common LIBREOFFICE_PORT)"
+  login=office
+  what="LibreOffice"
 fi
 [[ "$port" =~ ^[0-9]{1,5}$ ]] || usage
 

@@ -20,12 +20,12 @@ CLOUDFLARED_VERSION="2026.11.2"  # Cloudflare's tunnel program, for public links
 CODE_SERVER_VERSION="4.145.2"  # the user's code editor in the browser
 FILE_BROWSER_VERSION="2.63.23"  # the user's file manager in the browser
 PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (ui_review.py)
+LIBREOFFICE_VERSION="25.8.7.3-r0-ls13"  # linuxserver's LibreOffice image: for the agents, and for the user in the browser
 say() { printf '\n== %s\n' "$*"; }
 
-say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, LibreOffice for documents, spreadsheets and slides, and the basics of a developer machine: editors, search, build tools)"
+say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, and the basics of a developer machine: editors, search, build tools)"
 sudo apt-get update -q
 sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils \
-  libreoffice-writer libreoffice-calc libreoffice-impress python3-uno fonts-liberation \
   vim nano less jq ripgrep build-essential htop tree
 
 say "Google Chrome"
@@ -156,6 +156,16 @@ sudo loginctl enable-linger "$(whoami)"  # the user's own services, rootless Doc
 export XDG_RUNTIME_DIR="/run/user/$(id -u)" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
 for _ in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
 dockerd-rootless-setuptool.sh install >/dev/null  # sets up, enables and starts the service, and makes docker use it
+
+say "LibreOffice $LIBREOFFICE_VERSION, in Docker: the agents use it with docker exec, and you in the browser, on this VM's localhost only; open it with files/agent/tunnel.sh office"
+OFFICE_PORT="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.LIBREOFFICE_PORT)")"
+docker rm -f libreoffice >/dev/null 2>&1 || true
+docker run -d --name libreoffice --restart unless-stopped --shm-size 1g \
+  -e PUID=0 -e PGID=0 -e TZ=Etc/UTC \
+  -e CUSTOM_USER="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.profile()['NAME'])")" \
+  -e PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.profile()['LIBREOFFICE_PASSWORD'])")" \
+  -p "127.0.0.1:$OFFICE_PORT:3000" -v "$HOME:$HOME" -v libreoffice-config:/config \
+  "lscr.io/linuxserver/libreoffice:$LIBREOFFICE_VERSION" >/dev/null  # PUID 0 is the user himself in rootless Docker, so files keep his ownership; the home folder has the same path inside
 
 say "Rules, advisors, and the agents' settings and instructions"
 bash "$REPO/install.sh"
