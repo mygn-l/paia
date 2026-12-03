@@ -1,5 +1,5 @@
 """The secrets and the user's details, from the two env files at the top of the repo: profile.env (about the user:
-name, Gmail and its app password, website, city, passwords, the internship lists' database) and company.env (its Slack workspace's tokens, its
+name, Gmail and its app password, website, city, workday's end, passwords, the internship lists' database) and company.env (its Slack workspace's tokens, its
 sites). The agents can't read either. Read when needed, never on import: a sandboxed agent's code can't read them."""
 import re
 
@@ -7,7 +7,7 @@ import paths
 
 PROFILE = paths.REPO / "profile.env"
 COMPANY = paths.REPO / "company.env"
-PROFILE_KEYS = ("NAME", "FULL_NAME", "EMAIL", "GMAIL_APP_PASSWORD", "RESUME_URL", "WEBSITE", "CITY", "SLACK_APP", "CODE_SERVER_PASSWORD", "FILE_BROWSER_PASSWORD", "LIBREOFFICE_PASSWORD", "WORK_EMAIL", "INTERNSHIPS_MONGODB_URI")  # what profile.env must define
+PROFILE_KEYS = ("NAME", "FULL_NAME", "EMAIL", "GMAIL_APP_PASSWORD", "RESUME_URL", "WEBSITE", "CITY", "WORK_END", "SLACK_APP", "CODE_SERVER_PASSWORD", "FILE_BROWSER_PASSWORD", "LIBREOFFICE_PASSWORD", "WORK_EMAIL", "INTERNSHIPS_MONGODB_URI")  # what profile.env must define
 COMPANY_KEYS = ("SLACK_USER_TOKEN", "SLACK_BOT_TOKEN")  # what company.env must define
 
 

@@ -19,7 +19,8 @@
   "tasks": [
     "news",
     "silence",
-    "catch-up"
+    "catch-up",
+    "end-of-day"
   ],
   "tools": [
     "notify_me",

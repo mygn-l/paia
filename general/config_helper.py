@@ -4,10 +4,12 @@ list what the agent program attaches to it ("attach", like a queue), what the po
 ("receives": "github", "slack", "email", "messages" from the user), the company sites in its sandbox
 ("company_sites"), the plug-ins it takes ("plugins"), the tasks it takes ("tasks": each a plug-in), and what the MCP
 server offers it ("tools", "may_ask", "may_send"). A plug-in (plugins/<plug-in>) may have settings, with the tools
-it brings ("tools"), and a task.json, with its time of day if it's a task that's scheduled."""
+it brings ("tools"), and a task.json, with its time of day if it's a task that's scheduled (see task_time)."""
 import json
+from datetime import datetime, timedelta
 
 import paths
+import env_files
 
 
 def read(path):
@@ -33,8 +35,13 @@ def tasks_of(agent):
 
 
 def task_time(plugin):
-    """The task's time of day ("HH:MM") if it's scheduled, None if something else hands it out."""
-    return read(paths.PLUGINS / plugin / "task.json").get("time")
+    """The task's time of day ("HH:MM") if it's scheduled, None if something else hands it out. Its task.json gives
+    it as "HH:MM", or as {"profile": KEY, "minutes_before": N}: N minutes before the time KEY holds in profile.env."""
+    time = read(paths.PLUGINS / plugin / "task.json").get("time")
+    if not isinstance(time, dict):
+        return time
+    at = datetime.strptime(env_files.profile()[time["profile"]], "%H:%M") - timedelta(minutes=time.get("minutes_before", 0))
+    return at.strftime("%H:%M")
 
 
 def plugin_settings(plugin):
