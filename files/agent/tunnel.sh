@@ -5,8 +5,8 @@
 #
 #   bash tunnel.sh <port>        start it, or send the link again if it is already up
 #   bash tunnel.sh stop <port>   stop it
-#   bash tunnel.sh editor        the same for the code editor (code-server); its password goes to his work email
-#   bash tunnel.sh files         the same for the file manager (File Browser); his name and password go to his work email
+#   bash tunnel.sh editor        the same for the code editor (code-server): the link and its password go to his work email
+#   bash tunnel.sh files         the same for the file manager (File Browser): the link, his name and password go to his work email
 set -euo pipefail
 
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -20,15 +20,15 @@ usage() { echo "Usage: bash tunnel.sh <port>|editor|files | bash tunnel.sh stop 
 [ "${1:-}" = stop ] && { action=stop; port="${2:-}"; } || { action=start; port="${1:-}"; }
 common() { python3 -I -c "import sys; sys.path.insert(0, '$HERE'); import common; print(common.$1)"; }
 what="the site on port $port"
-login=""  # editor or files: the login send_password.py emails along with the link
+login=""  # editor or files: the link goes to his work email with how to log in (send_login.py)
 if [ "$port" = editor ]; then
   port="$(common EDITOR_PORT)"
   login=editor
-  what="your code editor (its password is in your work email)"
+  what="your code editor"
 elif [ "$port" = files ]; then
   port="$(common FILES_PORT)"
   login=files
-  what="your file manager (your user name and password are in your work email)"
+  what="your file manager"
 fi
 [[ "$port" =~ ^[0-9]{1,5}$ ]] || usage
 
@@ -39,8 +39,12 @@ running() { [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; }
 link() { grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" 2>/dev/null | head -1; }
 connected() { grep -q 'Registered tunnel connection' "$log" 2>/dev/null; }  # before this, the link doesn't work yet
 send() {
-  python3 -I "$HERE/notify_me.py" "Link to $what: $1 (up until it's stopped or the VM restarts)"
-  [ -z "$login" ] || python3 -I "$HERE/send_password.py" "$login"
+  if [ -n "$login" ]; then
+    python3 -I "$HERE/send_login.py" "$login" "$1"
+    python3 -I "$HERE/notify_me.py" "The link to $what and how to log in are in your work email"
+  else
+    python3 -I "$HERE/notify_me.py" "Link to $what: $1 (up until it's stopped or the VM restarts)"
+  fi
 }
 
 bring_pidfile="$DIR/$port.bring.pid"
