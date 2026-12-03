@@ -17,7 +17,7 @@ HOME = Path.home()
 REPO = Path(__file__).resolve().parents[2]  # wherever agent-vm-setup was cloned
 PROFILE = REPO / "profile.env"  # about the user: name, Gmail and its app password, website, MongoDB address. The agents can't read it
 COMPANY = REPO / "company.env"  # about the company: its Slack workspace's tokens. The agents can't read it
-PROFILE_KEYS = ("NAME", "FULL_NAME", "EMAIL", "GMAIL_APP_PASSWORD", "RESUME_URL", "WEBSITE", "SLACK_APP", "INTERNSHIPS_MONGODB_URI", "CODE_SERVER_PASSWORD", "FILE_BROWSER_PASSWORD")  # what profile.env must define
+PROFILE_KEYS = ("NAME", "FULL_NAME", "EMAIL", "GMAIL_APP_PASSWORD", "RESUME_URL", "WEBSITE", "SLACK_APP", "INTERNSHIPS_MONGODB_URI", "CODE_SERVER_PASSWORD", "FILE_BROWSER_PASSWORD", "WORK_EMAIL")  # what profile.env must define
 COMPANY_KEYS = ("SLACK_USER_TOKEN", "SLACK_BOT_TOKEN")  # what company.env must define
 STATE = HOME / ".agent-state"
 EMAILS_LIST = STATE / "emails"  # each email to the inbox, as <id>.txt (what the agents read), <id>.json (for replies) and <id>/ (its attachments)
@@ -112,6 +112,14 @@ def imap_login():
     conn = imaplib.IMAP4_SSL(IMAP_HOST, timeout=MAIL_TIMEOUT)
     conn.login(me(), app_password())
     return conn
+
+
+def send_email(msg):
+    """Send an email (an email.message.EmailMessage) from the inbox."""
+    import smtplib
+    with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=MAIL_TIMEOUT) as smtp:
+        smtp.login(me(), app_password())
+        smtp.send_message(msg)
 
 
 def read_json(path, default):

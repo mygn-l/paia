@@ -4,7 +4,6 @@ Gmail keeps it in his Sent folder. Usage: send_reply.py <email id> "reply"
 """
 import email.message
 import email.utils
-import smtplib
 import sys
 from pathlib import Path
 
@@ -31,7 +30,5 @@ msg["Message-ID"] = email.utils.make_msgid()
 msg[common.AGENT_HEADER] = "reply"
 msg.set_content(reply)
 
-with smtplib.SMTP_SSL(common.SMTP_HOST, common.SMTP_PORT, timeout=common.MAIL_TIMEOUT) as smtp:
-    smtp.login(common.me(), common.app_password())
-    smtp.send_message(msg)
+common.send_email(msg)
 print(f"reply sent to {msg['To']}")
