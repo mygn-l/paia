@@ -82,6 +82,20 @@ EDITOR_PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); impor
 install -m 600 /dev/null "$HOME/.config/code-server/config.yaml"
 printf 'bind-addr: 127.0.0.1:%s\nauth: password\npassword: %s\ncert: false\n' "$EDITOR_PORT" "$EDITOR_PASSWORD" > "$HOME/.config/code-server/config.yaml"
 
+say "Your code editor's settings, shortcuts and extensions, from code-editor/ if you brought them from another machine"
+BROUGHT="$REPO/code-editor"  # the user's files as they are: settings.json and keybindings.json (code-server's User folder), extensions.json (its extensions folder)
+EDITOR_USER="$HOME/.local/share/code-server/User"
+mkdir -p "$EDITOR_USER"
+for f in settings.json keybindings.json; do
+  if [ -f "$BROUGHT/$f" ] && [ ! -f "$EDITOR_USER/$f" ]; then cp "$BROUGHT/$f" "$EDITOR_USER/$f"; fi  # never over what was changed on this machine since
+done
+if [ -f "$BROUGHT/extensions.json" ]; then
+  python3 -I -c 'import json, sys; print("\n".join(e["identifier"]["id"] for e in json.load(open(sys.argv[1]))))' "$BROUGHT/extensions.json" |
+    while read -r extension; do
+      if [ -n "$extension" ]; then code-server --install-extension "$extension" >/dev/null; fi
+    done
+fi
+
 say "Your file manager: File Browser $FILE_BROWSER_VERSION, on this VM's localhost only; open it with files/agent/tunnel.sh files"
 if [ "$(filebrowser version 2>/dev/null | cut -d' ' -f3 | cut -d/ -f1)" != "v$FILE_BROWSER_VERSION" ]; then
   curl -fsSL -o /tmp/filebrowser.tar.gz "https://github.com/filebrowser/filebrowser/releases/download/v$FILE_BROWSER_VERSION/linux-amd64-filebrowser.tar.gz"

@@ -6,9 +6,10 @@
 2. **profile.env and company.env**: if either is missing, copy it from its `.example` and `chmod 600` it.
    - Every value is the user's own. Never ask for a secret (the Gmail app password, the MongoDB address, the Slack tokens) in the chat: tell them which keys to fill and how to get each (the example files' comments, and "The Slack app" below), and ask them to edit the file themselves with `! nano ~/agent-vm-setup/profile.env` (or company.env), then tell you when it's done.
    - Never print or read the values back. To check the files, run `python3 -I -c "import sys; sys.path.insert(0, 'files/agent'); import common; common.profile(); common.company(); print('OK')"`; it names any missing key without showing any value.
-3. **setup.sh**: run `bash setup.sh` (it takes several minutes; run it in the background and check on it). It asks for nothing once GitHub and Claude are logged in. If a step fails, find the cause, fix it, and run it again; it's safe to run more than once.
-4. **Turning it on**: setup leaves everything off. Ask the user whether to turn it on now; if yes, run `bash start.sh`.
-5. **Done**: tell the user what is running, and how to get the code editor's and the file manager's links (`files/agent/tunnel.sh editor` and `tunnel.sh files`) and where their passwords are (profile.env).
+3. **Code editor**: ask the user whether they have code editor settings to bring from another machine. If they do, have them copy these files as they are into `~/agent-vm-setup/code-editor/` on this one: `settings.json` and `keybindings.json` from that machine's `~/.local/share/code-server/User/`, and `extensions.json` from its `~/.local/share/code-server/extensions/`. setup.sh puts the first two in place and installs the extensions the third lists.
+4. **setup.sh**: run `bash setup.sh` (it takes several minutes; run it in the background and check on it). It asks for nothing once GitHub and Claude are logged in. If a step fails, find the cause, fix it, and run it again; it's safe to run more than once.
+5. **Turning it on**: setup leaves everything off. Ask the user whether to turn it on now; if yes, run `bash start.sh`.
+6. **Done**: tell the user what is running, and how to get the code editor's and the file manager's links (`files/agent/tunnel.sh editor` and `tunnel.sh files`), each sent to their work email with how to log in.
 
 Never commit profile.env or company.env (they're in .gitignore), and never send their values anywhere.
 
