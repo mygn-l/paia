@@ -54,8 +54,8 @@ send() {
 
 bring_pidfile="$DIR/$port.bring.pid"
 if [ "$action" = stop ]; then
-  running && kill "$(cat "$pidfile")"
-  [ -f "$bring_pidfile" ] && kill "$(cat "$bring_pidfile")" 2>/dev/null
+  if running; then kill "$(cat "$pidfile")"; fi
+  if [ -f "$bring_pidfile" ]; then kill "$(cat "$bring_pidfile")" 2>/dev/null || true; fi
   rm -f "$pidfile" "$bring_pidfile"
   echo "Stopped the link to port $port."
   exit 0
@@ -88,10 +88,10 @@ for try in $(seq 1 "$TRIES"); do
     echo "Link sent: $url"
     exit 0
   fi
-  running && kill "$(cat "$pidfile")"
+  if running; then kill "$(cat "$pidfile")"; fi
   rm -f "$pidfile"
   echo "Try $try of $TRIES failed: $(tail -1 "$log")" >&2
-  [ "$try" -lt "$TRIES" ] && sleep $((try * RETRY_SECONDS))
+  if [ "$try" -lt "$TRIES" ]; then sleep $((try * RETRY_SECONDS)); fi
 done
 echo "No link after $TRIES tries; see $log" >&2
 exit 1
