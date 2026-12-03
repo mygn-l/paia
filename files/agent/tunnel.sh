@@ -41,7 +41,7 @@ mkdir -p "$DIR"
 pidfile="$DIR/$port.pid"
 log="$DIR/$port.log"
 running() { [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; }
-link() { grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" 2>/dev/null | head -1; }
+link() { grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" 2>/dev/null | head -1 || true; }  # empty, not a failure, until Cloudflare gives one
 connected() { grep -q 'Registered tunnel connection' "$log" 2>/dev/null; }  # before this, the link doesn't work yet
 send() {
   if [ -n "$login" ]; then
