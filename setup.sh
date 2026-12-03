@@ -22,9 +22,10 @@ FILE_BROWSER_VERSION="2.63.23"  # the user's file manager in the browser
 PLAYWRIGHT_MCP_VERSION="0.0.86"  # lets the UI reviewer use Chrome (ui_review.py)
 say() { printf '\n== %s\n' "$*"; }
 
-say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, spreadsheet library, and the basics of a developer machine: editors, search, build tools)"
+say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, PDF tools, LibreOffice for documents, spreadsheets and slides, and the basics of a developer machine: editors, search, build tools)"
 sudo apt-get update -q
-sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils python3-openpyxl \
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils \
+  libreoffice-writer libreoffice-calc libreoffice-impress python3-uno fonts-liberation \
   vim nano less jq ripgrep build-essential htop tree
 
 say "Google Chrome"
