@@ -137,6 +137,25 @@ install -d -m 700 "$STATE"
 say "What lets the UI reviewer use Chrome: Playwright MCP $PLAYWRIGHT_MCP_VERSION (its own folder)"
 npm install -q --no-fund --no-audit --prefix "$STATE/ui-reviewer" "@playwright/mcp@$PLAYWRIGHT_MCP_VERSION"
 
+say "Docker, rootless: it runs as the user, never as root, since the agents can reach local sockets"
+sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q docker.io docker-compose-v2 rootlesskit uidmap slirp4netns dbus-user-session
+sudo systemctl disable --now docker.service docker.socket 2>/dev/null || true  # the root daemon the package starts
+sudo rm -f /var/run/docker.sock
+DOCKER_TAG="docker-v$(dpkg-query -W -f='${Version}' docker.io | cut -d- -f1)"  # moby's tag for the installed version
+for s in dockerd-rootless.sh dockerd-rootless-setuptool.sh; do  # the rootless scripts, which Ubuntu's package leaves out
+  curl -fsSL -o "/tmp/$s" "https://raw.githubusercontent.com/moby/moby/$DOCKER_TAG/contrib/$s"
+  sudo install -m 755 "/tmp/$s" "/usr/local/bin/$s"
+  rm -f "/tmp/$s"
+done
+sudo ln -sf /usr/bin/docker /usr/local/bin/docker  # the setup tool looks for docker next to itself
+for f in /etc/subuid /etc/subgid; do  # the ID ranges containers map their users to
+  grep -q "^$(whoami):" "$f" || echo "$(whoami):100000:65536" | sudo tee -a "$f" >/dev/null
+done
+sudo loginctl enable-linger "$(whoami)"  # the user's own services, rootless Docker included, start at boot without a login
+export XDG_RUNTIME_DIR="/run/user/$(id -u)" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+for _ in $(seq 1 30); do [ -S "$XDG_RUNTIME_DIR/bus" ] && break; sleep 1; done
+dockerd-rootless-setuptool.sh install >/dev/null  # sets up, enables and starts the service, and makes docker use it
+
 say "Rules, advisors, and the agents' settings and instructions"
 bash "$REPO/install.sh"
 
