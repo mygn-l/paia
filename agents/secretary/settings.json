@@ -18,6 +18,8 @@
   ],
   "tasks": [
     "news",
+    "weather",
+    "stocks",
     "silence",
     "catch-up",
     "end-of-day"

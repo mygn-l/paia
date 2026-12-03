@@ -36,11 +36,12 @@ def tasks_of(agent):
 
 def task_time(plugin):
     """The task's time of day ("HH:MM") if it's scheduled, None if something else hands it out. Its task.json gives
-    it as "HH:MM", or as {"profile": KEY, "minutes_before": N}: N minutes before the time KEY holds in profile.env."""
+    it as "HH:MM", or as {"profile": KEY, "minutes_before": N} or {"profile": KEY, "minutes_after": N}: N minutes before
+    or after the time KEY holds in profile.env."""
     time = read(paths.PLUGINS / plugin / "task.json").get("time")
     if not isinstance(time, dict):
         return time
-    at = datetime.strptime(env_files.profile()[time["profile"]], "%H:%M") - timedelta(minutes=time.get("minutes_before", 0))
+    at = datetime.strptime(env_files.profile()[time["profile"]], "%H:%M") + timedelta(minutes=time.get("minutes_after", 0) - time.get("minutes_before", 0))
     return at.strftime("%H:%M")
 
 

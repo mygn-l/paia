@@ -1,3 +1,6 @@
 {
-  "time": "08:20"
+  "time": {
+    "profile": "WORK_START",
+    "minutes_after": 60
+  }
 }
