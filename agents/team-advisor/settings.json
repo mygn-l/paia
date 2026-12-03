@@ -61,5 +61,7 @@
       "mcp__claude_ai_Slack__slack_list_channel_members",
       "mcp__claude_ai_Slack__slack_get_reactions"
     ]
-  }
+  },
+  "model": "opus",
+  "effortLevel": "low"
 }

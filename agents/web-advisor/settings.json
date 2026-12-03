@@ -4,5 +4,7 @@
       "WebSearch",
       "WebFetch"
     ]
-  }
+  },
+  "model": "opus",
+  "effortLevel": "low"
 }

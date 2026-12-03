@@ -616,5 +616,7 @@
       "allowLocalBinding": true,
       "allowAllUnixSockets": true
     }
-  }
+  },
+  "model": "opus",
+  "effortLevel": "high"
 }

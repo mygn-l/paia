@@ -121,5 +121,6 @@
     "network": {
       "allowedDomains": []
     }
-  }
+  },
+  "model": "opus"
 }

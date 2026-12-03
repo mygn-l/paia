@@ -170,5 +170,7 @@
   },
   "env": {
     "MCP_TOOL_TIMEOUT": "3600000"
-  }
+  },
+  "model": "opus",
+  "effortLevel": "low"
 }

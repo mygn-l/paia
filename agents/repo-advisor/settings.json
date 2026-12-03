@@ -5,5 +5,7 @@
       "Glob",
       "Grep"
     ]
-  }
+  },
+  "model": "opus",
+  "effortLevel": "low"
 }

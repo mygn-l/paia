@@ -52,7 +52,7 @@ def open_main():
         return
     prepare.prepare(NAME, workdir=paths.HOME / NAME, claude_settings=False)
     tmux("new-session", "-d", "-s", TMUX_SESSION, "-c", str(paths.HOME / NAME),
-         f"claude --remote-control {NAME} --dangerously-skip-permissions --mcp-config {paths.STATE / f'{NAME}-mcp.json'}")
+         f"claude --remote-control {NAME} --model opus --effort high --dangerously-skip-permissions --mcp-config {paths.STATE / f'{NAME}-mcp.json'}")
     time.sleep(OPEN_WAIT)
     if "Yes, I trust this folder" in tmux("capture-pane", "-p", "-t", TMUX_SESSION).stdout:
         tmux("send-keys", "-t", TMUX_SESSION, "Down", "Enter")
