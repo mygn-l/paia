@@ -80,7 +80,8 @@ EDITOR_PORT="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import co
 mkdir -p "$HOME/.config/code-server"
 EDITOR_PASSWORD="$(python3 -I -c "import sys; sys.path.insert(0, '$CODE'); import common; print(common.profile()['CODE_SERVER_PASSWORD'])")"
 install -m 600 /dev/null "$HOME/.config/code-server/config.yaml"
-printf 'bind-addr: 127.0.0.1:%s\nauth: password\npassword: %s\ncert: false\n' "$EDITOR_PORT" "$EDITOR_PASSWORD" > "$HOME/.config/code-server/config.yaml"
+EDITOR_GRACE=2147483  # seconds a closed tab's window keeps running: the most Node's timers allow (about 24.8 days)
+printf 'bind-addr: 127.0.0.1:%s\nauth: password\npassword: %s\ncert: false\nreconnection-grace-time: %s\n' "$EDITOR_PORT" "$EDITOR_PASSWORD" "$EDITOR_GRACE" > "$HOME/.config/code-server/config.yaml"
 
 say "Your code editor's settings, shortcuts and extensions, from code-editor/ if you brought them from another machine"
 BROUGHT="$REPO/code-editor"  # the user's files as they are: settings.json and keybindings.json (code-server's User folder), extensions.json (its extensions folder)
