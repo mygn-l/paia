@@ -166,6 +166,13 @@ UNIT
 sudo systemctl daemon-reload
 
 say "Your workouts: the workout site (workouts/), on this VM's localhost only; open them with links/tunnel.sh workouts"
+SITE_PYTHON="$STATE/workouts"  # the site's own Python, with the MongoDB driver
+sudo systemctl stop workouts 2>/dev/null || true  # its Python can't be replaced while it runs
+install -d -m 700 "$STATE"
+rm -rf "$SITE_PYTHON"  # fresh every time, like the LibreOffice container
+python3 -m venv "$SITE_PYTHON"
+"$SITE_PYTHON/bin/pip" install -q -r "$REPO/workouts/requirements.txt"
+"$SITE_PYTHON/bin/python" -I "$REPO/workouts/seed.py"  # the default plan: only weekdays that have none yet
 sudo tee /etc/systemd/system/workouts.service >/dev/null <<UNIT
 [Unit]
 Description=the user's workouts (the site)
@@ -174,7 +181,7 @@ After=network-online.target
 [Service]
 User=$(whoami)
 Environment=HOME=$HOME
-ExecStart=/usr/bin/python3 -I $REPO/workouts/server.py
+ExecStart=$SITE_PYTHON/bin/python -I $REPO/workouts/server.py
 Restart=always
 RestartSec=10
 

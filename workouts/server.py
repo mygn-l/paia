@@ -5,12 +5,13 @@ there. Run by the workouts service (setup.sh).
   GET  /api/day?date=YYYY-MM-DD    that date's exercises, each with its sets done (today by default)
   GET  /api/week?date=YYYY-MM-DD   the 7 days ending on that date: sets done of sets planned, each day
   GET  /api/plan                   the whole plan, by weekday
+  GET  /api/all                    the plan, every date's sets done, and today: what the page loads once
   POST /api/check                  {"date", "name", "set": 0-based, "done": true or false}
-  POST /api/plan                   {"weekday", "exercises": [{"name", "sets", "reps", "load", "note"}]}"""
+  POST /api/plan                   {"weekday", "exercises": [{"group", "name", "sets", "reps", "load", "note"}]}"""
 import datetime
 import json
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -79,6 +80,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(lambda: week_view(clean.date(when) if when else today()))
         if url.path == "/api/plan":
             return self.respond(store.plan)
+        if url.path == "/api/all":
+            return self.respond(lambda: {**store.everything(), "today": today()})
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
@@ -108,4 +111,4 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print(f"Workouts running at http://localhost:{links.WORKOUTS_PORT}", flush=True)
-    HTTPServer(("127.0.0.1", links.WORKOUTS_PORT), Handler).serve_forever()
+    ThreadingHTTPServer(("127.0.0.1", links.WORKOUTS_PORT), Handler).serve_forever()

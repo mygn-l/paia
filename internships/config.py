@@ -1,5 +1,5 @@
 """Constants and settings, defined once. The database is the user's MongoDB cluster: its connection string is
-INTERNSHIPS_MONGODB_URI in profile.env."""
+MONGODB_URI in profile.env."""
 from pathlib import Path
 
 import env_files
@@ -8,7 +8,7 @@ import links
 HERE = Path(__file__).resolve().parent
 HOST = "127.0.0.1"  # only this computer can reach the site
 PORT = links.INTERNSHIPS_PORT
-URI_SECRET = "INTERNSHIPS_MONGODB_URI"
+URI_SECRET = "MONGODB_URI"
 DB_NAME = "internships"  # one collection per list
 TIMEOUT_MS = 15000  # how long to look for the cluster before failing
 LISTS = ("companies", "events", "scholarships", "academia", "jobs")  # the pages, and the collections

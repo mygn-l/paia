@@ -1,6 +1,6 @@
 """Checking what the page or an agent sends, before it reaches the store: each value's type first, then its size. A
-date is YYYY-MM-DD, a weekday one of the seven, an exercise a name, a number of sets, and text for its reps, load and
-note."""
+date is YYYY-MM-DD, a weekday one of the seven, an exercise a group, a name, a number of sets, and text for its reps, load
+and note."""
 import datetime
 
 import store
@@ -45,7 +45,8 @@ def exercise(value):
     sets = count("sets", value.get("sets"), store.SETS_MAX)
     if sets == 0:
         raise ValueError("an exercise needs at least 1 set")
-    return {"name": text("name", value.get("name"), store.NAME_MAX, required=True), "sets": sets,
+    return {"group": text("group", value.get("group", ""), store.TEXT_MAX),
+            "name": text("name", value.get("name"), store.NAME_MAX, required=True), "sets": sets,
             "reps": text("reps", value.get("reps", ""), store.TEXT_MAX), "load": text("load", value.get("load", ""), store.TEXT_MAX),
             "note": text("note", value.get("note", ""), store.NOTE_MAX)}
 

@@ -56,5 +56,5 @@ TOOLS = [{"name": "workouts", "run": run,
               "set": {"type": "integer", "description": "which set, from 0, for check"},
               "done": {"type": "boolean", "description": "for check"},
               "weekday": {"type": "string", "description": "monday to sunday, for set_day"},
-              "exercises": {"type": "array", "description": "for set_day: [{name, sets, reps, load, note}]",
+              "exercises": {"type": "array", "description": "for set_day: [{group, name, sets, reps, load, note}]",
                             "items": {"type": "object"}}}}}]
