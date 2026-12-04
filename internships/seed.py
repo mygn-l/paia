@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "general"))  # paths.py there finds every folder
 import paths  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # its own clean.py and store.py first: the other site has the same names
 import clean  # noqa: E402
 import config  # noqa: E402
 import store  # noqa: E402

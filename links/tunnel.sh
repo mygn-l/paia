@@ -9,8 +9,8 @@
 #   bash tunnel.sh files         the same for the file manager (File Browser): the link, his name and password go to his work email
 #   bash tunnel.sh office        the same for LibreOffice in the browser: the link, his name and password go to his work email
 #   bash tunnel.sh obsidian      the same for Obsidian in the browser: the link, his name and password go to his work email
-#   bash tunnel.sh internships   the same for his internship lists: the link goes to him on Slack, and only his work email
-#                                (WORK_EMAIL in profile.env) gets in: Cloudflare asks for it and sends a one-time code there
+#   bash tunnel.sh internships   the same for his internship lists: the link, his name and password go to his work email
+#   bash tunnel.sh workouts      the same for his workouts: the link, his name and password go to his work email
 set -euo pipefail
 
 HERE="$(dirname "$(readlink -f "$0")")"
@@ -21,12 +21,11 @@ TRIES=5           # Cloudflare turns down new free links when they are asked for
 WAIT_SECONDS=60   # how long each try waits for the link
 RETRY_SECONDS=20  # the wait before the next try grows by this much each time
 
-usage() { echo "Usage: bash tunnel.sh <port>|editor|files|office|obsidian|internships | bash tunnel.sh stop <port>|editor|files|office|obsidian|internships" >&2; exit 2; }
+usage() { echo "Usage: bash tunnel.sh <port>|editor|files|office|obsidian|internships|workouts | bash tunnel.sh stop <port>|editor|files|office|obsidian|internships|workouts" >&2; exit 2; }
 [ "${1:-}" = stop ] && { action=stop; port="${2:-}"; } || { action=start; port="${1:-}"; }
 port_of() { python3 -I -c "import sys; sys.path.insert(0, '$REPO/general'); import paths, links; print(links.$1)"; }
 what="the site on port $port"
-login=""  # editor, files, office or obsidian: the link goes to his work email with how to log in (send_login.py)
-protect=()  # internships: Cloudflare's email login in front of the link
+login=""  # editor, files, office, obsidian, internships or workouts: the link goes to his work email with how to log in (send_login.py)
 if [ "$port" = editor ]; then
   port="$(port_of EDITOR_PORT)"
   login=editor
@@ -45,8 +44,12 @@ elif [ "$port" = obsidian ]; then
   what="Obsidian"
 elif [ "$port" = internships ]; then
   port="$(port_of INTERNSHIPS_PORT)"
+  login=internships
   what="your internship lists"
-  protect=(--allowed-mail "$(python3 -I -c "import sys; sys.path.insert(0, '$REPO/general'); import paths, env_files; print(env_files.profile()['WORK_EMAIL'])")")  # only his work email gets in
+elif [ "$port" = workouts ]; then
+  port="$(port_of WORKOUTS_PORT)"
+  login=workouts
+  what="your workouts"
 fi
 [[ "$port" =~ ^[0-9]{1,5}$ ]] || usage
 
@@ -88,7 +91,7 @@ if running && [ -n "$(link)" ]; then
 fi
 
 for try in $(seq 1 "$TRIES"); do
-  setsid nohup "$CLOUDFLARED" tunnel --no-autoupdate --url "http://localhost:$port" "${protect[@]}" >"$log" 2>&1 &
+  setsid nohup "$CLOUDFLARED" tunnel --no-autoupdate --url "http://localhost:$port" >"$log" 2>&1 &
   echo $! >"$pidfile"
   for _ in $(seq 1 "$WAIT_SECONDS"); do
     [ -n "$(link)" ] && connected && break

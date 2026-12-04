@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Workout</title>
+<style>
+:root { --bg: #f3f1ec; --card: #fff; --ink: #16171a; --muted: #6d6f76; --line: #e2dfd8; --accent: #e4572e; --accent-soft: #fbe3da;
+  --done: #2f9e6e; --done-soft: #dff3ea; --radius: 14px; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111214; --card: #1c1d21; --ink: #f2f2f3; --muted: #9a9ca3; --line: #2c2e33;
+  --accent: #ff7a50; --accent-soft: #3a231b; --done: #43c08a; --done-soft: #17332a; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+header { display: flex; align-items: center; gap: 8px; }
+h1 { font-size: 1.5rem; margin: 0; flex: 1; letter-spacing: -.02em; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+.nav { width: 40px; height: 40px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); font-size: 1.2rem; }
+.pill { padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 600; font-size: .9rem; }
+.pill.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 16px 0; }
+.week button { display: grid; gap: 6px; justify-items: center; padding: 8px 0; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.week button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.week .d { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.week .n { font-weight: 700; }
+.week .bar { width: 70%; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.week .bar i { display: block; height: 100%; background: var(--done); }
+.week .today .n { color: var(--accent); }
+.summary { display: flex; align-items: baseline; justify-content: space-between; margin: 6px 2px 10px; }
+.summary h2 { margin: 0; font-size: 1.15rem; text-transform: capitalize; }
+.summary span { color: var(--muted); font-size: .95rem; }
+.progress { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-bottom: 16px; }
+.progress i { display: block; height: 100%; background: var(--done); transition: width .25s; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; transition: background .2s; }
+.card.complete { background: var(--done-soft); border-color: transparent; }
+.card .top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.card .name { font-weight: 700; font-size: 1.05rem; }
+.card .spec { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.card .note { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+.sets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.set { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--line); font-weight: 700; color: var(--muted); background: var(--bg); transition: transform .08s; }
+.set:active { transform: scale(.92); }
+.set.on { background: var(--done); border-color: var(--done); color: #fff; }
+.rest { text-align: center; color: var(--muted); padding: 48px 16px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
+.rest b { display: block; font-size: 1.3rem; color: var(--ink); margin-bottom: 4px; }
+.actions { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+.edit-row { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; display: grid; gap: 8px; }
+.edit-row .line { display: grid; grid-template-columns: 1fr 64px; gap: 8px; }
+.edit-row .line2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.edit-row input { font: inherit; width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.edit-row .tools { display: flex; gap: 6px; justify-content: flex-end; }
+.edit-row .tools button { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); font-size: .85rem; }
+.edit-row .tools .del { color: var(--accent); }
+.msg { text-align: center; color: var(--accent); min-height: 1.4em; margin-top: 8px; font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button class="nav" id="prev" aria-label="Previous day">‹</button>
+    <h1 id="title">Workout</h1>
+    <button class="pill" id="today" hidden>Today</button>
+    <button class="nav" id="next" aria-label="Next day">›</button>
+  </header>
+  <div class="week" id="week"></div>
+  <div class="summary"><h2 id="weekday"></h2><span id="count"></span></div>
+  <div class="progress"><i id="bar" style="width:0"></i></div>
+  <div id="list"></div>
+  <div class="actions"><button class="pill" id="edit">Edit this day's plan</button></div>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var view = null, editing = false, date = null;
+  function shift(iso, days) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
+  function nice(iso, opts) { return new Date(iso + "T12:00:00").toLocaleDateString(undefined, opts); }
+  function get(url) { return fetch(url).then(answer); }
+  function post(url, body) { return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(answer); }
+  function answer(res) { return res.json().then(function (d) { if (!res.ok) throw new Error(d.error || "Server error " + res.status); return d; }); }
+  function load(d) {
+    return get("/api/day" + (d ? "?date=" + d : "")).then(function (v) {
+      view = v; date = v.date; editing = false; render();
+      var sunday = shift(v.date, (7 - new Date(v.date + "T12:00:00").getDay()) % 7);
+      return get("/api/week?date=" + sunday).then(renderWeek);
+    }).catch(function (e) { $("msg").textContent = e.message; });
+  }
+  function renderWeek(w) {
+    var box = $("week"); box.textContent = "";
+    w.days.forEach(function (d) {
+      var b = el("button", (d.date === date ? "on " : "") + (d.date === view.today ? "today" : ""));
+      b.appendChild(el("span", "d", nice(d.date, { weekday: "short" })));
+      b.appendChild(el("span", "n", nice(d.date, { day: "numeric" })));
+      var bar = el("span", "bar"), fill = el("i"); fill.style.width = (d.sets ? 100 * d.done / d.sets : 0) + "%";
+      bar.appendChild(fill); b.appendChild(bar);
+      b.addEventListener("click", function () { load(d.date); });
+      box.appendChild(b);
+    });
+  }
+  function render() {
+    $("title").textContent = view.date === view.today ? "Today" : nice(view.date, { month: "short", day: "numeric" });
+    $("today").hidden = view.date === view.today;
+    $("weekday").textContent = view.weekday + " · " + nice(view.date, { month: "long", day: "numeric" });
+    var done = 0, total = 0;
+    view.exercises.forEach(function (e) { total += e.sets; e.done.forEach(function (x) { done += x ? 1 : 0; }); });
+    $("count").textContent = total ? done + " of " + total + " sets" : "";
+    $("bar").style.width = (total ? 100 * done / total : 0) + "%";
+    $("edit").textContent = editing ? "Cancel" : "Edit this day's plan";
+    $("msg").textContent = "";
+    var list = $("list"); list.textContent = "";
+    if (editing) return renderEditor(list);
+    if (!view.exercises.length) {
+      var r = el("div", "rest"); r.appendChild(el("b", null, "Rest day")); r.append("Nothing planned. Recover well.");
+      return list.appendChild(r);
+    }
+    view.exercises.forEach(function (e) {
+      var card = el("div", "card" + (e.done.every(Boolean) ? " complete" : "")), top = el("div", "top");
+      top.appendChild(el("div", "name", e.name));
+      top.appendChild(el("div", "spec", e.sets + " × " + (e.reps || "?") + (e.load ? " · " + e.load : "")));
+      card.appendChild(top);
+      if (e.note) card.appendChild(el("div", "note", e.note));
+      var sets = el("div", "sets");
+      e.done.forEach(function (on, i) {
+        var s = el("button", "set" + (on ? " on" : ""), on ? "✓" : String(i + 1));
+        s.setAttribute("aria-label", e.name + " set " + (i + 1));
+        s.addEventListener("click", function () {
+          post("/api/check", { date: view.date, name: e.name, set: i, done: !on })
+            .then(function (v) { view = v; render(); return get("/api/week?date=" + shift(v.date, (7 - new Date(v.date + "T12:00:00").getDay()) % 7)); })
+            .then(renderWeek).catch(function (err) { $("msg").textContent = err.message; });
+        });
+        sets.appendChild(s);
+      });
+      card.appendChild(sets);
+      list.appendChild(card);
+    });
+  }
+  function renderEditor(list) {
+    var rows = view.exercises.map(function (e) { return { name: e.name, sets: e.sets, reps: e.reps, load: e.load, note: e.note }; });
+    function draw() {
+      list.textContent = "";
+      rows.forEach(function (r, i) {
+        var row = el("div", "edit-row"), line = el("div", "line"), line2 = el("div", "line2");
+        function input(key, ph, type) {
+          var x = el("input"); x.placeholder = ph; x.value = r[key]; if (type) { x.type = type; x.min = 1; x.max = 20; }
+          x.addEventListener("input", function () { r[key] = type ? parseInt(x.value, 10) || 0 : x.value; });
+          return x;
+        }
+        line.appendChild(input("name", "Exercise")); line.appendChild(input("sets", "Sets", "number"));
+        line2.appendChild(input("reps", "Reps, like 8-10")); line2.appendChild(input("load", "Load, like 60 kg"));
+        row.appendChild(line); row.appendChild(line2); row.appendChild(input("note", "Note"));
+        var tools = el("div", "tools");
+        [["↑", -1], ["↓", 1]].forEach(function (m) {
+          var b = el("button", null, m[0]); b.type = "button";
+          b.addEventListener("click", function () { var j = i + m[1]; if (j < 0 || j >= rows.length) return; var t = rows[i]; rows[i] = rows[j]; rows[j] = t; draw(); });
+          tools.appendChild(b);
+        });
+        var del = el("button", "del", "Remove"); del.type = "button";
+        del.addEventListener("click", function () { rows.splice(i, 1); draw(); });
+        tools.appendChild(del); row.appendChild(tools); list.appendChild(row);
+      });
+      var actions = el("div", "actions"), add = el("button", "pill", "Add exercise"), save = el("button", "pill primary", "Save " + view.weekday);
+      add.addEventListener("click", function () { rows.push({ name: "", sets: 3, reps: "", load: "", note: "" }); draw(); });
+      save.addEventListener("click", function () {
+        post("/api/plan", { weekday: view.weekday, exercises: rows }).then(function () { return load(view.date); })
+          .catch(function (err) { $("msg").textContent = err.message; });
+      });
+      actions.appendChild(add); actions.appendChild(save); list.appendChild(actions);
+    }
+    draw();
+  }
+  $("prev").addEventListener("click", function () { load(shift(date, -1)); });
+  $("next").addEventListener("click", function () { load(shift(date, 1)); });
+  $("today").addEventListener("click", function () { load(); });
+  $("edit").addEventListener("click", function () { editing = !editing; render(); });
+  load();
+})();
+</script>
+</body>
+</html>

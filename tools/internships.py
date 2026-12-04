@@ -8,6 +8,7 @@ import urllib.error
 import urllib.request
 
 from links import INTERNSHIPS_PORT
+import site_login
 
 SITE = f"http://127.0.0.1:{INTERNSHIPS_PORT}/api"
 TIMEOUT = 30  # seconds; the site may wait up to 15 for its database
@@ -18,7 +19,7 @@ MATCH_LIMIT = 20  # most entries `find` returns, and most an ambiguity names
 def call(list_name, action="", body=None):
     """The site's answer: the whole list ({"groups", "details", ...}). Raises with the site's own error."""
     request = urllib.request.Request(f"{SITE}/{list_name}{'/' + action if action else ''}", data=None if body is None else json.dumps(body).encode(),
-                                     headers={"Content-Type": "application/json"})
+                                     headers={"Content-Type": "application/json", "Authorization": site_login.basic_auth("INTERNSHIPS_PASSWORD")})
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:
             return json.loads(answer.read())

@@ -16,6 +16,8 @@ sudo systemctl enable --now filebrowser  # the user's file manager, on localhost
 echo "Your file manager is ON."
 sudo systemctl enable --now internships  # the user's internship lists, on localhost only (setup.sh)
 echo "Your internship lists are ON."
+sudo systemctl enable --now workouts  # the user's workouts, on localhost only (setup.sh)
+echo "Your workouts are ON."
 
 python3 -I "$(dirname "$0")/agents/admin/run.py" open
 echo "Your session is open: tmux attach -t admin, or from claude.ai/code."

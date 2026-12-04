@@ -25,5 +25,11 @@
 ## Internship lists
 
 - __NAME__'s internship lists are his internship site, running on this VM's localhost only.
-- To give him its link, use the `open_link` tool with internships. It sends him the link on Slack.
+- To give him its link, use the `open_link` tool with internships. It emails him the link, his name and its password at his work email.
 - Stop it with the `close_link` tool, with internships.
+
+## Workouts
+
+- __NAME__'s workouts are his workout page, running on this VM's localhost only.
+- To give him its link, use the `open_link` tool with workouts. It emails him the link, his name and its password at his work email.
+- Stop it with the `close_link` tool, with workouts.

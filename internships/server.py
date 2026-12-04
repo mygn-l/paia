@@ -10,10 +10,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "general"))  # paths.py there finds every folder
 import paths  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # its own clean.py and store.py first: the other site has the same names
 import clean  # noqa: E402
 import config  # noqa: E402
 import shape  # noqa: E402
 import store  # noqa: E402
+import site_login  # noqa: E402
 
 DB = None
 
@@ -46,6 +48,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(503, {"error": f"database: {type(e).__name__}"})
 
     def do_GET(self):
+        if site_login.handle(self, "INTERNSHIPS_PASSWORD", "Internship lists"):  # sign in first (general/site_login.py)
+            return
         if self.path in config.PAGES:
             return self.send(200, (config.HERE / "index.html").read_bytes(), "text/html")
         parts = self.path.split("/")
@@ -54,6 +58,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send(404, {"error": "not found"})
 
     def do_POST(self):
+        if site_login.handle(self, "INTERNSHIPS_PASSWORD", "Internship lists"):  # sign in first (general/site_login.py)
+            return
         parts = self.path.split("/")
         if parts[:2] != ["", "api"] or len(parts) not in (3, 4) or (len(parts) == 4 and parts[3] not in ("details", "remove")):
             return self.send(404, {"error": "not found"})

@@ -165,6 +165,24 @@ WantedBy=multi-user.target
 UNIT
 sudo systemctl daemon-reload
 
+say "Your workouts: the workout site (workouts/), on this VM's localhost only; open them with links/tunnel.sh workouts"
+sudo tee /etc/systemd/system/workouts.service >/dev/null <<UNIT
+[Unit]
+Description=the user's workouts (the site)
+After=network-online.target
+
+[Service]
+User=$(whoami)
+Environment=HOME=$HOME
+ExecStart=/usr/bin/python3 -I $REPO/workouts/server.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+
 install -d -m 700 "$STATE"
 
 say "What lets the UI reviewer use Chrome: Playwright MCP $PLAYWRIGHT_MCP_VERSION (its own folder)"

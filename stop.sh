@@ -17,5 +17,7 @@ sudo systemctl disable --now filebrowser 2>/dev/null || true
 echo "Your file manager is OFF."
 sudo systemctl disable --now internships 2>/dev/null || true
 echo "Your internship lists are OFF."
+sudo systemctl disable --now workouts 2>/dev/null || true
+echo "Your workouts are OFF."
 sudo systemctl disable --now alerts 2>/dev/null || true
 echo "The alert service is OFF."
