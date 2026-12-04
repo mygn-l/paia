@@ -24,10 +24,10 @@ OBSIDIAN_VERSION="v1.15.1-ls155"  # linuxserver's Obsidian image: for the user i
 MONGOSH_VERSION="2.14.3"  # the MongoDB shell, which Ubuntu doesn't package
 say() { printf '\n== %s\n' "$*"; }
 
-say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, Java and Maven, C and C++ with CMake and Clang, the Postgres and Redis clients, R, PDF tools, and the basics of a developer machine: editors, search, build tools)"
+say "System packages (sandbox tools, GitHub CLI, git, Python, tmux, Node.js, Java and Maven, C and C++ with CMake and Clang, the Postgres and Redis clients, R, .NET, PDF tools, and the basics of a developer machine: editors, search, build tools)"
 sudo apt-get update -q
 sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap socat gh git python3 python3-venv curl wget tmux unzip zip nodejs npm poppler-utils \
-  vim nano less jq ripgrep build-essential htop tree default-jdk maven cmake clang clangd postgresql-client redis-tools r-base
+  vim nano less jq ripgrep build-essential htop tree default-jdk maven cmake clang clangd postgresql-client redis-tools r-base dotnet-sdk-10.0
 
 say "Google Chrome"
 if ! command -v google-chrome-stable >/dev/null; then
