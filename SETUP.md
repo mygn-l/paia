@@ -1,59 +1,27 @@
 # Setting up this machine
 
-`bootstrap.sh` has already installed Claude Code and logged the user in to GitHub and Claude. Set up the rest of this machine from start to finish, in this order. Each value is explained in `profile.env.example` and `company.env.example`.
+`bootstrap.sh` has installed Claude Code and opened it. Set up the rest of this machine with the user, in this order. Use each tool's official installer. Ports are in `config.env`.
 
-1. **GitHub**: check `gh auth status`. If it isn't logged in, ask the user to run `! gh auth login --hostname github.com --git-protocol https --web` (it needs them in a browser).
-2. **profile.env and company.env**: if either is missing, copy it from its `.example` and `chmod 600` it.
-   - Every value is the user's own. Never ask for a secret (the Gmail app password, the Slack tokens) in the chat: tell them which keys to fill and how to get each (the example files' comments, and "The Slack app" below), and ask them to edit the file themselves with `! nano ~/agent-vm-setup/profile.env` (or company.env), then tell you when it's done.
-   - Never print or read the values back. To check the files, run `python3 -I -c "import sys; sys.path.insert(0, 'general'); import paths, env_files; env_files.profile(); env_files.company(); print('OK')"`; it names any missing key without showing any value.
-3. **Code editor**: ask the user whether they have code editor settings to bring from another machine. If they do, have them copy these files as they are into `~/agent-vm-setup/code-editor/` on this one: `settings.json` and `keybindings.json` from that machine's `~/.local/share/code-server/User/`, and `extensions.json` from its `~/.local/share/code-server/extensions/`. setup.sh puts the first two in place and installs the extensions the third lists.
-4. **setup.sh**: run `bash setup.sh` (it takes several minutes; run it in the background and check on it). It asks for nothing once GitHub and Claude are logged in. If a step fails, find the cause, fix it, and run it again; it's safe to run more than once.
-5. **Turning it on**: setup leaves everything off. Ask the user whether to turn it on now; if yes, run `bash start.sh`. `bash stop.sh` turns everything off again, and `bash restart.sh` does both.
-6. **Done**: tell the user what is running, and how to get the links to the code editor, the file manager, LibreOffice, Obsidian, the internship lists and the workouts (`links/tunnel.sh editor`, `tunnel.sh files`, `tunnel.sh office`, `tunnel.sh obsidian`, `tunnel.sh internships` and `tunnel.sh workouts`), each sent to their work email with how to log in.
+Every value in profile.env and a website's .env is the user's own. Never ask for one in the chat, never print or read one back, never commit these files, and never send their values anywhere: ask the user to fill the keys themselves with `! nano <file>` (install nano first), then check they're filled with `grep -c`, and have commands read the values from the file.
 
-Never commit profile.env or company.env (they're in .gitignore), and never send their values anywhere.
-
-## The Slack app
-
-Only for a new company or workspace; skip it if the user's Slack app already exists. On a new workspace, do it before step 2, because setup needs its tokens. Walk the user through it:
-
-1. At https://api.slack.com/apps, they click "Create New App", choose "From a manifest", pick the workspace, and paste this manifest (give it to them):
-   ```
-   display_information:
-     name: claude2
-   features:
-     app_home:
-       home_tab_enabled: false
-       messages_tab_enabled: true
-       messages_tab_read_only_enabled: false
-     bot_user:
-       display_name: claude2
-       always_online: true
-   oauth_config:
-     scopes:
-       user:
-         - channels:history
-         - channels:read
-         - chat:write
-         - groups:history
-         - groups:read
-         - im:history
-         - im:read
-         - mpim:history
-         - mpim:read
-         - search:read
-         - users:read
-       bot:
-         - chat:write
-         - files:write
-         - im:write
-   settings:
-     org_deploy_enabled: false
-     socket_mode_enabled: false
-     token_rotation_enabled: false
-   ```
-2. They click "Install to Workspace" (a workspace admin may have to approve it).
-3. Under "OAuth & Permissions", they copy the "User OAuth Token" (`xoxp-...`) into `company.env` as `SLACK_USER_TOKEN`, and the "Bot User OAuth Token" (`xoxb-...`) as `SLACK_BOT_TOKEN`, typing them into the file themselves.
-4. In claude.ai, under Settings, Connectors, they connect Slack to the new workspace: the agents read channels through it.
-
-The manifest turns on the app's Messages tab, so the user can message the app; if they create the app by hand instead, they must check "Allow users to send Slash commands and messages from the messages tab" under "App Home". The rules call the app by the `SLACK_APP` name in `profile.env` (`claude2`); if they name it differently, `SLACK_APP` must match. No public address is needed: the poller checks Slack by itself.
+1. **Ask what they want**, all at once: which of the parts under "What they chose" in step 5.
+2. **profile.env**: copy it from `profile.env.example`, `chmod 600`, and have them fill the keys for what they chose.
+3. **Code editor settings**: if they chose the code editor and have settings from another machine, have them copy `settings.json`, `keybindings.json` and `extensions.json` into `~/paia/code-editor/`.
+4. **Websites' .env**: clone each chosen one to `~/paia-internships` or `~/paia-workouts` (github.com/mygn-l), copy its `.env.example` to `.env`, `chmod 600`, and have them fill `MONGODB_URI`, `NAME` and `PASSWORD`.
+5. **Install**. Each part: what it is, where it listens, its login, and anything special. Everything listens on 127.0.0.1 only and is on at boot.
+   - Always:
+     - **System packages**: `gh git python3 python3-venv curl wget unzip zip nodejs npm poppler-utils vim nano less jq ripgrep build-essential htop tree default-jdk maven cmake clang clangd postgresql-client redis-tools r-base dotnet-sdk-10.0`.
+     - **cloudflared**: at `/usr/local/bin/cloudflared`, for `tunnel.sh`.
+     - **GitHub login**: if `gh auth status` isn't logged in, ask them to run `! gh auth login --web`; then `gh auth setup-git`.
+   - What they chose:
+     - **Code editor**: code-server, on `$EDITOR_PORT`, password `CODE_SERVER_PASSWORD`. Set `reconnection-grace-time: 2147483`, so a closed tab keeps running as long as Node allows. Add their brought settings and shortcuts, never over existing ones. Install their brought extensions, or, if they brought none, the default ones: `angular.ng-template anthropic.claude-code leanprover.lean4 llvm-vs-code-extensions.vscode-clangd ms-dotnettools.vscode-dotnet-runtime ms-python.debugpy ms-python.python ms-python.vscode-python-envs ms-toolsai.jupyter ms-toolsai.jupyter-keymap ms-toolsai.jupyter-renderers ms-toolsai.vscode-jupyter-cell-tags ms-toolsai.vscode-jupyter-slideshow muhammad-sammy.csharp redhat.java redhat.vscode-yaml tombi-toml.tombi vscjava.vscode-java-debug`.
+     - **File manager**: File Browser, on `$FILES_PORT`, user `NAME` with `FILE_BROWSER_PASSWORD`. Rooted at their home.
+     - **Docker**: rootless only, never a root daemon, with lingering on. Also needed by LibreOffice and Obsidian.
+     - **LibreOffice**: linuxserver's image, on `$LIBREOFFICE_PORT`, user `NAME` with `LIBREOFFICE_PASSWORD`. `PUID=0 PGID=0` (the user, in rootless Docker), and `$HOME` mounted at the same path.
+     - **Obsidian**: linuxserver's image, on `$OBSIDIAN_PORT`, user `NAME` with `OBSIDIAN_PASSWORD`. Like LibreOffice, with the vault in `~/obsidian`.
+     - **Google Chrome**: the stable release.
+     - **mongosh**: the MongoDB shell.
+     - **Bun**: the JavaScript runtime.
+     - **Websites**: each one's `install.sh`, on 4321 (internships) or 4322 (workouts), user and password from its `.env`.
+6. **Claude's connectors**: ask the user to connect Slack, GitHub, Linear and Gmail to Claude themselves, at claude.ai, under Settings, Connectors (it needs them in a browser, logged in to each), then tell you when it's done. Claude Code on this machine uses the same connectors. Check with `claude mcp list`: each must show as `claude.ai <name>: … ✔ Connected`.
+7. **Done**: open a link for each part with a page (code editor, file manager, LibreOffice, Obsidian, websites) with `bash ~/paia/tunnel.sh <editor|files|office|obsidian|4321|4322> | grep '^Link:'`, which shows the link without the login. Give the user the links, what's running, and that each logs in with the name and password they put in profile.env (or the website's .env). Later, `bash ~/paia/tunnel.sh <same>` prints a link again with its login, and `tunnel.sh stop <same>` closes it.

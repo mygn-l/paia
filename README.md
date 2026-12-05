@@ -1,6 +1,6 @@
 # paia
 
-Claude Code as your agent system and personal computer on one Linux VM.
+Your personal computer on a Linux VM in the cloud: a code editor, a file manager, LibreOffice and Obsidian in the browser, Docker, and Claude Code.
 
 1. Create a Google Cloud VM:
    - Machine type: `e2-highmem-2` (2 CPUs, 16 GB memory)
@@ -13,9 +13,10 @@ Claude Code as your agent system and personal computer on one Linux VM.
    - Deletion protection: on
    - Metadata: `enable-oslogin` = `TRUE`
 
-2. On the VM, run (it asks you to log in to GitHub and Claude, then Claude sets up the rest with you):
+2. On the VM, run:
    ```
    sudo apt update && sudo apt install -y git
-   git clone https://github.com/mygn-l/paia ~/agent-vm-setup
-   bash ~/agent-vm-setup/bootstrap.sh
+   git clone https://github.com/mygn-l/paia ~/paia
+   bash ~/paia/bootstrap.sh
    ```
+   It installs Claude, which asks you to log in, then sets up the rest with you, and asks whether you also want the websites.
