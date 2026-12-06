@@ -19,4 +19,4 @@ Your personal computer on a Linux VM in the cloud: a code editor, a file manager
    git clone https://github.com/mygn-l/paia ~/paia
    bash ~/paia/bootstrap.sh
    ```
-   It installs Claude, which asks you to log in, then sets up the rest with you, and asks whether you also want the websites.
+   It installs Claude, which asks you to log in, then sets up the rest with you, and asks whether you also want the websites and the agents ([paia-agents](https://github.com/mygn-l/paia-agents)).
