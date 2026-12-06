@@ -11,13 +11,16 @@ RETRY_SECONDS=20  # the wait before the next try grows by this much each time
 
 usage() { echo "Usage: bash tunnel.sh <port>|editor|files|office|obsidian | bash tunnel.sh stop <port>|editor|files|office|obsidian" >&2; exit 2; }
 [ "${1:-}" = stop ] && { action=stop; port="${2:-}"; } || { action=start; port="${1:-}"; }
-value() { sed -n "s/^$1=//p" "$REPO/profile.env" | head -1; }
-login=""
+value() {
+  [ -f "$REPO/profile.env" ] || return 0
+  sed -n "s/^$1=//p" "$REPO/profile.env" | head -1 | sed -E "s/^\"(.*)\"$/\\1/; s/^'(.*)'$/\\1/"
+}
+login=()
 case "$port" in
-  editor) port="$EDITOR_PORT"; login="Password: $(value CODE_SERVER_PASSWORD)" ;;
-  files) port="$FILES_PORT"; login="User name: $(value NAME)\nPassword: $(value FILE_BROWSER_PASSWORD)" ;;
-  office) port="$LIBREOFFICE_PORT"; login="User name: $(value NAME)\nPassword: $(value LIBREOFFICE_PASSWORD)" ;;
-  obsidian) port="$OBSIDIAN_PORT"; login="User name: $(value NAME)\nPassword: $(value OBSIDIAN_PASSWORD)" ;;
+  editor) port="$EDITOR_PORT"; login=("Password: $(value CODE_SERVER_PASSWORD)") ;;
+  files) port="$FILES_PORT"; login=("User name: $(value NAME)" "Password: $(value FILE_BROWSER_PASSWORD)") ;;
+  office) port="$LIBREOFFICE_PORT"; login=("User name: $(value NAME)" "Password: $(value LIBREOFFICE_PASSWORD)") ;;
+  obsidian) port="$OBSIDIAN_PORT"; login=("User name: $(value NAME)" "Password: $(value OBSIDIAN_PASSWORD)") ;;
 esac
 [[ "$port" =~ ^[0-9]{1,5}$ ]] || usage
 
@@ -29,7 +32,7 @@ link() { grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$log" 2>/dev/null | 
 connected() { grep -q 'Registered tunnel connection' "$log" 2>/dev/null; }  # before this, the link doesn't work yet
 show() {
   echo "Link: $1"
-  if [ -n "$login" ]; then printf '%b\n' "$login"; fi
+  if [ "${#login[@]}" -gt 0 ]; then printf '%s\n' "${login[@]}"; fi
 }
 
 if [ "$action" = stop ]; then
